@@ -9,7 +9,7 @@
 
 产出
   Pictures/fig2_1_layout.png        两种布设的平面几何（扇区、距离窗、走廊）
-  Pictures/fig2_2_group_range.png   双基地群距离路径示意与群距离曲线
+  Pictures/fig2_2_group_range.png   单虚高双基地目标回波的完整路径几何
   Pictures/fig2_3_density.png       由 _fig_scene_and_registration.py 生成覆盖状态统计
   Pictures/fig2_4_tracks.png        航迹平面分布与覆盖分段
 
@@ -134,54 +134,56 @@ def fig2_1():
 
 
 def fig2_2():
-    fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.2))
-
-    ax = axes[0]
+    fig, ax = plt.subplots(figsize=(9.6, 5.8))
     ax.set_xlim(0, 10)
-    ax.set_ylim(0, 6.2)
+    ax.set_ylim(-0.9, 6.1)
     ax.axis("off")
-    ax.add_patch(plt.Rectangle((0.4, 5.0), 9.2, 0.6, fc="#d6eaf8", ec="#5d8aa8", lw=0.9))
-    ax.text(5.0, 5.3, "电离层", ha="center", fontsize=9.5)
-    ax.plot([0.4, 9.6], [0.50, 0.50], color="#34495e", lw=1.5)
-    ax.text(9.30, 0.62, "地面", fontsize=8, va="center", ha="right", color=C_GRAY)
 
-    ax.plot(2.0, 0.50, "^", ms=11, color=C_RED)
-    ax.text(1.88, 0.60, "Tx", ha="right", fontsize=10)
-    ax.plot(8.0, 0.50, "v", ms=11, color=C_BLUE)
-    ax.text(8.12, 0.60, "Rx", ha="left", fontsize=10)
-    ax.plot(5.4, 0.50, "o", ms=8, color="#1c2833")
-    ax.text(5.55, 0.60, "目标", fontsize=9.5)
+    ground, ion = 0.9, 4.7
+    tx, rx, target = 1.1, 4.4, 9.0
+    p0, p1 = (tx + target) / 2, (rx + target) / 2
+    black = "#17202a"
 
-    for a, b, c in (((2.0, 0.55), (3.7, 5.0), C_RED), ((3.7, 5.0), (5.4, 0.55), C_RED),
-                    ((8.0, 0.55), (6.7, 5.0), C_BLUE), ((6.7, 5.0), (5.4, 0.55), C_BLUE)):
-        ax.annotate("", xy=b, xytext=a, arrowprops=dict(arrowstyle="-", color=c, lw=1.2))
+    ax.plot([0.5, 9.6], [ground, ground], color=black, lw=1.5)
+    ax.text(9.55, ground + 0.12, "地面", ha="right", va="bottom", fontsize=9)
+    ax.plot([0.5, 9.6], [ion, ion], color=black, lw=1.0, ls=(0, (6, 3)))
+    ax.text(0.62, ion + 0.16, "电离层等效反射面", fontsize=10, va="bottom")
 
-    ax.annotate("", xy=(5.4, 5.0), xytext=(5.4, 0.60),
-                arrowprops=dict(arrowstyle="<->", color=C_ORANGE, lw=1.1, ls="--"))
-    ax.text(5.55, 3.1, r"$h$", color=C_ORANGE, fontsize=12)
-    ax.annotate("", xy=(8.0, 0.22), xytext=(2.0, 0.22),
-                arrowprops=dict(arrowstyle="<->", color="#34495e", lw=1.0))
-    for x in (2.0, 8.0):
-        ax.plot([x, x], [0.46, 0.22], color="#34495e", lw=0.8, ls=":")
-    ax.text(3.05, 0.22, "基线 $L_b$", ha="center", va="center", fontsize=9,
-            bbox=dict(fc="white", ec="none", pad=1.5))
-    ax.text(2.42, 2.55, "发射路径", color=C_RED, fontsize=9)
-    ax.text(6.30, 2.20, "接收路径", color=C_BLUE, fontsize=9)
-    ax.set_title("(a) 天波双基地传播路径与等效虚高", fontsize=10.5)
+    ax.plot([tx, p0, target], [ground, ion, ground], color=black, lw=1.7)
+    ax.plot([rx, p1, target], [ground, ion, ground], color=black, lw=1.7, ls=(0, (5, 2)))
+    for x in (p0, p1):
+        ax.plot(x, ion, "s", ms=7, mfc="white", mec=black, mew=1.2)
+    ax.plot(tx, ground, "^", ms=11, color=black)
+    ax.plot(rx, ground, "v", ms=11, color=black)
+    ax.plot(target, ground, "o", ms=9, color=black)
+    ax.text(tx, ground + 0.20, "Tx", ha="center", fontsize=10)
+    ax.text(rx, ground + 0.20, "Rx", ha="center", fontsize=10)
+    ax.text(target, ground + 0.20, "目标", ha="center", fontsize=10)
+    ax.text(p0 + 0.10, ion + 0.17, r"$P_0$", fontsize=10)
+    ax.text(p1 + 0.10, ion + 0.17, r"$P_1$", fontsize=10)
 
-    ax = axes[1]
-    r1 = np.linspace(300, 2000, 400)
-    L = 380.0
-    for h, ls, c in [(280, ":", "#95a5a6"), (300, "-", C_BLUE), (320, "--", C_RED)]:
-        s_ = 4 * h / np.sqrt((r1 + L) ** 2 + 4 * h ** 2) + 4 * h / np.sqrt(r1 ** 2 + 4 * h ** 2)
-        ax.plot(r1, s_, ls, color=c, lw=1.5, label="$h$ = %d km" % h)
-    for x in (1000, 1900):
-        ax.axvline(x, color="0.7", lw=0.8, ls=":")
-    ax.set_xlabel("目标至接收站的地面距离  / km")
-    ax.set_ylabel(r"灵敏度  $\partial R_g / \partial h$")
-    ax.set_title("(b) 群距离对虚高的灵敏度随距离衰减", fontsize=10.5)
-    ax.legend(frameon=False, fontsize=9, loc="upper right")
-    ax.grid(alpha=0.3, ls=":")
+    ax.annotate("", xy=(p0 + 0.18, ion), xytext=(p0 + 0.18, ground),
+                arrowprops=dict(arrowstyle="<->", color=black, lw=1.0, linestyle="--"))
+    ax.text(p0 + 0.34, (ground + ion) / 2, r"$h$", fontsize=12, va="center")
+
+    def dimension(xa, xb, y, label, label_y):
+        ax.annotate("", xy=(xb, y), xytext=(xa, y),
+                    arrowprops=dict(arrowstyle="<->", color=black, lw=0.9, shrinkA=0, shrinkB=0))
+        ax.text((xa + xb) / 2, label_y, label, ha="center", va="center", fontsize=10,
+                bbox=dict(fc="white", ec="none", pad=1.2))
+
+    for x in (tx, rx, target):
+        ax.plot([x, x], [ground - 0.04, -0.62], color="0.55", lw=0.7, ls=":")
+    dimension(tx, rx, 0.52, r"基线 $L_b$", 0.36)
+    dimension(rx, target, 0.08, r"$\rho_1$", -0.10)
+    dimension(tx, target, -0.46, r"$\rho_0$", -0.68)
+
+    ax.text(2.95, 2.95, r"$L_0$", fontsize=11, ha="center",
+            bbox=dict(fc="white", ec="none", pad=1.0))
+    ax.text(7.82, 2.95, r"$L_1$", fontsize=11, ha="center",
+            bbox=dict(fc="white", ec="none", pad=1.0))
+    ax.text(0.62, 5.72, r"$R_g=L_0+L_1$", fontsize=13)
+    ax.text(0.62, 5.30, r"$L_i=\sqrt{\rho_i^2+4h^2}\quad(i=0,1)$", fontsize=11)
 
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "fig2_2_group_range.png"), dpi=200, facecolor="white")

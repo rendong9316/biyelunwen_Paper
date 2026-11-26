@@ -12,9 +12,9 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE / '数据/第三章'
 OUT = HERE.parent / 'Pictures'
 FONT_CN, FONT_WEST = 'SimSun', 'Times New Roman'
-plt.rcParams.update({'font.family': [FONT_WEST, FONT_CN], 'font.size': 11,
-    'axes.unicode_minus': False, 'axes.spines.top': False, 'axes.spines.right': False,
-    'mathtext.fontset': 'stix'})
+plt.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': [FONT_CN, FONT_WEST],
+    'font.size': 11, 'axes.unicode_minus': False, 'axes.spines.top': False,
+    'axes.spines.right': False, 'mathtext.fontset': 'stix'})
 BLUE, RED = '#2471a3', '#b74436'
 
 
@@ -65,6 +65,35 @@ def information():
     save(fig, 'fig3_1_crlb_vs_n.png')
 
 
+def sensitivity():
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), layout='constrained')
+    rho = np.linspace(300, 1900, 300)
+    baseline = 380.0
+    for h, style, color, width in [(280, ':', '0.55', 1.3), (300, '-', 'black', 1.8),
+                                   (320, '--', '0.35', 1.3)]:
+        equal = 8 * h / np.sqrt(rho**2 + 4 * h**2)
+        extended = (4 * h / np.sqrt((rho + baseline)**2 + 4 * h**2)
+                    + 4 * h / np.sqrt(rho**2 + 4 * h**2))
+        axes[0].plot(rho, equal, style, color=color, lw=width, label=f'h = {h} km')
+        axes[1].plot(rho, extended, style, color=color, lw=width, label=f'h = {h} km')
+    axes[0].set(xlabel=r'地面距离 $\rho_0=\rho_1$ / km',
+                ylabel=r'$\partial R_g/\partial h$',
+                title='（a）两段地面距离相等')
+    axes[1].set(xlabel=r'目标至接收站距离 $\rho_1$ / km',
+                title='（b）目标位于基线延长线')
+    axes[1].text(.97, .95, r'$\rho_0=\rho_1+380$ km', transform=axes[1].transAxes,
+                 ha='right', va='top', fontsize=10)
+    for ax in axes:
+        ax.grid(ls=':', color='.85')
+        ax.legend(frameon=False, fontsize=9)
+    for x, y, label, dx, dy in [(1000, 2.06, '2.06', 6, 8), (1900, 1.20, '1.20', -28, 10)]:
+        axes[0].plot([x], [y], 'o', ms=4, color='black')
+        axes[0].annotate(label, (x, y), xytext=(dx, dy), textcoords='offset points', fontsize=9)
+    axes[1].plot([300], [3.11], 'o', ms=4, color='black')
+    axes[1].annotate('3.11', (300, 3.11), xytext=(6, 8), textcoords='offset points', fontsize=9)
+    save(fig, 'fig3_sensitivity.png')
+
+
 def turning():
     table = pd.read_csv(DATA / 'turn_registration.csv')
     meta = json.loads((DATA / 'turn_selection.json').read_text(encoding='utf-8'))
@@ -106,7 +135,7 @@ def turning():
 
 def main():
     OUT.mkdir(exist_ok=True)
-    workflow(); information(); turning()
+    workflow(); sensitivity(); information(); turning()
     mc = pd.read_csv(DATA / 'calibration_mc.csv')
     for st, g in mc.groupby('station'):
         print('station',st,'n=',g.n_obs.iloc[0])
