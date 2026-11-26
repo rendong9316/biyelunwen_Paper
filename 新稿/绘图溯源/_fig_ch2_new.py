@@ -5,11 +5,12 @@
   - 站点/波束参数：single_target_with-turn/config/simulation_params_oracle.m（近共视）
                    single_target_with-turn/config/params_coverage_online.m（覆盖互补）；
                    覆盖互补的波束中心 83.533/88.770 由 _analysis/diag_coverage_geometry.m 实测输出
+  - 一般量测几何：文稿撰写/开题报告.docx 图4-1（h0、h1、hs 与 r0、r1、rs）
   - 场景航迹：data/adsb_ns/scene_fr24_all.csv（adsb_ns_all，57 条航迹 / 2033 帧）
 
 产出
   Pictures/fig2_1_layout.png        两种布设的平面几何（扇区、距离窗、走廊）
-  Pictures/fig2_2_group_range.png   单虚高双基地目标回波的完整路径几何
+  Pictures/fig2_2_group_range.png   一般双基地量测几何（h0、h1 与直达波 hs）
   Pictures/fig2_3_density.png       由 _fig_scene_and_registration.py 生成覆盖状态统计
   Pictures/fig2_4_tracks.png        航迹平面分布与覆盖分段
 
@@ -134,56 +135,71 @@ def fig2_1():
 
 
 def fig2_2():
-    fig, ax = plt.subplots(figsize=(9.6, 5.8))
-    ax.set_xlim(0, 10)
-    ax.set_ylim(-0.9, 6.1)
+    fig, ax = plt.subplots(figsize=(10.8, 6.6))
+    ax.set_xlim(0, 10.8)
+    ax.set_ylim(-1.0, 6.8)
     ax.axis("off")
 
-    ground, ion = 0.9, 4.7
-    tx, rx, target = 1.1, 4.4, 9.0
-    p0, p1 = (tx + target) / 2, (rx + target) / 2
-    black = "#17202a"
+    ground, ion = 0.8, 4.6
+    tx, rx, target = 1.0, 4.1, 9.4
+    p0, p1, ps = (tx + target) / 2, (rx + target) / 2, (tx + rx) / 2
+    black = "#111111"
 
-    ax.plot([0.5, 9.6], [ground, ground], color=black, lw=1.5)
-    ax.text(9.55, ground + 0.12, "地面", ha="right", va="bottom", fontsize=9)
-    ax.plot([0.5, 9.6], [ion, ion], color=black, lw=1.0, ls=(0, (6, 3)))
-    ax.text(0.62, ion + 0.16, "电离层等效反射面", fontsize=10, va="bottom")
+    ax.plot([0.45, 10.25], [ground, ground], color=black, lw=1.5)
+    ax.text(10.2, ground - 0.18, "地面", ha="right", va="top", fontsize=9)
+    ax.plot([0.45, 10.25], [ion, ion], color=black, lw=1.0, ls=(0, (6, 3)))
+    ax.text(0.55, ion + 0.13, "电离层等效反射面", fontsize=10, va="bottom")
 
-    ax.plot([tx, p0, target], [ground, ion, ground], color=black, lw=1.7)
-    ax.plot([rx, p1, target], [ground, ion, ground], color=black, lw=1.7, ls=(0, (5, 2)))
+    ax.plot([tx, p0, target], [ground, ion, ground], color=black, lw=1.8)
+    ax.plot([rx, p1, target], [ground, ion, ground], color=black, lw=1.6,
+            ls=(0, (5, 2)))
+    ax.plot([tx, ps, rx], [ground, ion, ground], color=black, lw=1.2,
+            ls=(0, (1, 2)))
     for x in (p0, p1):
         ax.plot(x, ion, "s", ms=7, mfc="white", mec=black, mew=1.2)
+    ax.plot(ps, ion, "o", ms=6, mfc="white", mec=black, mew=1.1)
     ax.plot(tx, ground, "^", ms=11, color=black)
     ax.plot(rx, ground, "v", ms=11, color=black)
     ax.plot(target, ground, "o", ms=9, color=black)
-    ax.text(tx, ground + 0.20, "Tx", ha="center", fontsize=10)
-    ax.text(rx, ground + 0.20, "Rx", ha="center", fontsize=10)
-    ax.text(target, ground + 0.20, "目标", ha="center", fontsize=10)
-    ax.text(p0 + 0.10, ion + 0.17, r"$P_0$", fontsize=10)
-    ax.text(p1 + 0.10, ion + 0.17, r"$P_1$", fontsize=10)
 
-    ax.annotate("", xy=(p0 + 0.18, ion), xytext=(p0 + 0.18, ground),
-                arrowprops=dict(arrowstyle="<->", color=black, lw=1.0, linestyle="--"))
-    ax.text(p0 + 0.34, (ground + ion) / 2, r"$h$", fontsize=12, va="center")
+    ax.text(tx, ground + 0.16, "照射源 Tx", ha="center", fontsize=10)
+    ax.text(rx, ground + 0.16, "接收站 Rx", ha="center", fontsize=10)
+    ax.text(target, ground + 0.78, r"目标 $(x,y,v_x,v_y)$", ha="center", fontsize=10)
+    ax.text(p0 + 0.10, ion + 0.15, r"$P_0$", fontsize=10)
+    ax.text(p1 + 0.10, ion + 0.15, r"$P_1$", fontsize=10)
+    ax.text(ps + 0.08, ion + 0.15, r"$P_s$", fontsize=10)
+
+    for x, label in ((ps, r"$h_s$"), (p0, r"$h_0$"), (p1, r"$h_1$")):
+        ax.annotate("", xy=(x, ion), xytext=(x, ground),
+                    arrowprops=dict(arrowstyle="<->", color=black, lw=0.9,
+                                    linestyle="--", shrinkA=2, shrinkB=2))
+        ax.text(x + 0.12, (ground + ion) / 2, label, fontsize=11, va="center")
 
     def dimension(xa, xb, y, label, label_y):
         ax.annotate("", xy=(xb, y), xytext=(xa, y),
-                    arrowprops=dict(arrowstyle="<->", color=black, lw=0.9, shrinkA=0, shrinkB=0))
-        ax.text((xa + xb) / 2, label_y, label, ha="center", va="center", fontsize=10,
-                bbox=dict(fc="white", ec="none", pad=1.2))
+                    arrowprops=dict(arrowstyle="<->", color=black, lw=0.9,
+                                    shrinkA=0, shrinkB=0))
+        ax.text((xa + xb) / 2, label_y, label, ha="center", va="center",
+                fontsize=10, bbox=dict(fc="white", ec="none", pad=1.0))
 
     for x in (tx, rx, target):
-        ax.plot([x, x], [ground - 0.04, -0.62], color="0.55", lw=0.7, ls=":")
-    dimension(tx, rx, 0.52, r"基线 $L_b$", 0.36)
-    dimension(rx, target, 0.08, r"$\rho_1$", -0.10)
-    dimension(tx, target, -0.46, r"$\rho_0$", -0.68)
+        ax.plot([x, x], [ground - 0.03, -0.82], color="0.55", lw=0.7, ls=":")
+    dimension(tx, rx, 0.43, r"基线 $L_b$", 0.26)
+    dimension(rx, target, 0.04, r"$\rho_1$", -0.12)
+    dimension(tx, target, -0.38, r"$\rho_0$", -0.58)
 
-    ax.text(2.95, 2.95, r"$L_0$", fontsize=11, ha="center",
+    ax.text(3.65, 3.35, r"$r_s$", fontsize=10, ha="center",
             bbox=dict(fc="white", ec="none", pad=1.0))
-    ax.text(7.82, 2.95, r"$L_1$", fontsize=11, ha="center",
+    ax.text(1.95, 2.10, r"$r_0$", fontsize=11, ha="center",
             bbox=dict(fc="white", ec="none", pad=1.0))
-    ax.text(0.62, 5.72, r"$R_g=L_0+L_1$", fontsize=13)
-    ax.text(0.62, 5.30, r"$L_i=\sqrt{\rho_i^2+4h^2}\quad(i=0,1)$", fontsize=11)
+    ax.text(7.72, 2.75, r"$r_1$", fontsize=11, ha="center",
+            bbox=dict(fc="white", ec="none", pad=1.0))
+    ax.text(3.05, 4.08, "直达波参考", fontsize=9, ha="center", color="0.25")
+
+    ax.text(0.55, 6.42,
+            r"$R_g=2r_0+2r_1=\sqrt{\rho_0^2+4h_0^2}+\sqrt{\rho_1^2+4h_1^2}$",
+            fontsize=12)
+    ax.text(0.55, 5.98, r"$R_s=2r_s=\sqrt{L_b^2+4h_s^2}$", fontsize=11)
 
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "fig2_2_group_range.png"), dpi=200, facecolor="white")
