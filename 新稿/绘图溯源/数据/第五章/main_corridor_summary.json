@@ -1,0 +1,1 @@
+{"T1_km":80,"n_frames":1950,"n_pairs":52,"n_correct":51,"n_wrong":1,"n_eligible":63,"precision_pct":98.076923076923066,"recall_pct":80.952380952380949,"n_dual_frames":952,"rmse_r1":15.580156101333612,"rmse_r2":24.088358844455342,"rmse_fused":12.165751231559334,"coverage_pct":17.51372410129272,"length_ratio":1.2603948297538126,"matlab":"9.14.0.2206163 (R2023a)"}
