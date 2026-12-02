@@ -60,17 +60,15 @@ def fig4_1_architecture():
     # 两层虚线大框（中间留出充足白空放反馈与量测输入标注）
     ax.add_patch(Rectangle((0.25, 4.15), 12.1, 2.55, facecolor='none',
                            edgecolor='black', lw=1.0, ls='--'))
-    ax.text(0.42, 6.53, '动态先验层（解决30 s粗采样、漏检变步长与连续转弯率网格失配）',
-            fontsize=10.5, va='top')
+    ax.text(0.42, 6.53, '动态先验层', fontsize=10.8, va='top')
 
     ax.add_patch(Rectangle((0.25, 0.30), 12.1, 2.55, facecolor='none',
                            edgecolor='black', lw=1.0, ls='--'))
-    ax.text(0.42, 2.68, '鲁棒推断层（解决粗量测虚假切模与协方差失配，保障下游关联融合一致性）',
-            fontsize=10.5, va='top')
+    ax.text(0.42, 2.68, '鲁棒推断层', fontsize=10.8, va='top')
 
     boxes = [
         # Layer 1
-        (0.50, 4.45, 2.55, 1.45, 'ADS-B 统计先验\n29.2万干净步长标定\nWeibull驻留与\nLloyd-Max双档网格'),
+        (0.50, 4.45, 2.55, 1.45, 'ADS-B 统计先验\n民航巡航数据标定\nWeibull驻留与\nLloyd-Max双档网格'),
         (3.60, 4.45, 2.55, 1.45, '半马尔可夫转移演化\n驻留风险 $h_{\\mathrm{CT}}(\\tau_k)$\n构建 $\\boldsymbol{\\Pi}(\\tau_k)$'),
         (6.70, 4.45, 2.65, 1.45, '置信收缩期望模态(EMA)\n5固定锚点 + 1动态模态\n$\\hat{\\omega}_{\\mathrm{EMA},k}$ 连续跟踪'),
         (9.90, 4.45, 2.15, 1.45, 'IMM 条件混合\n$c_j,\\ \\mu_{i|j}$\n$(\\hat{\\boldsymbol{X}}_{0j},\\boldsymbol{P}_{0j})$'),
@@ -97,12 +95,13 @@ def fig4_1_architecture():
         ax.annotate('', xy=e, xytext=s,
                     arrowprops={'arrowstyle': '->', 'color': 'black', 'lw': 1.25})
 
-    # 中间洁净留白通道：左侧反馈，右侧量测输入
-    ax.annotate('', xy=(4.85, 4.45), xytext=(1.75, 2.10),
+    # 中间洁净留白通道：左侧折线反馈（零交叉），右侧量测输入
+    ax.plot([2.55, 2.55, 4.85], [2.10, 3.55, 3.55], color='black', lw=1.05, ls=':')
+    ax.annotate('', xy=(4.85, 4.45), xytext=(4.85, 3.55),
                 arrowprops={'arrowstyle': '->', 'color': 'black', 'lw': 1.05, 'ls': ':'})
-    ax.text(3.30, 3.55, '后验 $\\mu_k^{(j)}$ 与驻留时钟 $\\tau_k$ 递推反馈',
+    ax.text(3.70, 3.55, '后验 $\\mu_k^{(j)}$ 与驻留时钟 $\\tau_k$ 反馈',
             fontsize=9.3, ha='center', va='center',
-            bbox={'facecolor': 'white', 'edgecolor': 'none', 'pad': 2})
+            bbox={'facecolor': 'white', 'edgecolor': 'none', 'pad': 2.5})
 
     ax.annotate('', xy=(7.92, 2.10), xytext=(7.92, 3.20),
                 arrowprops={'arrowstyle': '->', 'color': 'black', 'lw': 1.15})
@@ -370,7 +369,7 @@ def fig4_5_dual_synergy():
                 f'{val:.2f}', ha='center', va='bottom', fontsize=8.5)
     ax.set_xticks(x)
     ax.set_xticklabels([LABEL_MAP[m] for m in order], rotation=28, ha='right', fontsize=9)
-    ax.set(ylabel='双站 SCC 融合位置 RMSE / km', title='（b）双站 SCC 融合精度跨方法精细对比（50 种子）')
+    ax.set(ylabel='双站 SCC 融合位置 RMSE / km', title='（b）不同单站滤波接入双站 SCC 融合精度对比')
     ax.set_ylim(g['rmse_scc_km'].min() - 1.5, g['rmse_scc_km'].max() + gsd['rmse_scc_km'].max() + 1.2)
     ax.grid(axis='y', ls=':', color='0.85')
 
