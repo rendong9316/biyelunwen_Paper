@@ -213,6 +213,7 @@ def read_scene():
         for r in csv.reader(f):
             if len(r) >= 11:
                 rows.append(dict(icao=r[0], lat=float(r[1]), lon=float(r[2]),
+                                 gs_kt=float(r[5]) if r[5] else 0.0,
                                  t=dt.datetime.strptime(r[10][:19], "%Y-%m-%d %H:%M:%S")))
     return rows
 
