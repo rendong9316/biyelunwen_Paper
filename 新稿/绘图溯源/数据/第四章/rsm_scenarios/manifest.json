@@ -1,0 +1,79 @@
+{
+  "source": "文稿撰写\\data\\adsb_ns\\scene_fr24_all.csv",
+  "source_sha256": "da739cc530f72029023a050d346cf41dc66f3d40f2eaab042aabf1686d041989",
+  "scenarios": [
+    {
+      "label": "S1_straight",
+      "type": "synthetic",
+      "n_frames": 61,
+      "turn_frames": 0,
+      "max_abs_omega_deg_s": 0.0
+    },
+    {
+      "label": "S2_cruise_S",
+      "type": "synthetic",
+      "n_frames": 71,
+      "turn_frames": 15,
+      "max_abs_omega_deg_s": 1.0
+    },
+    {
+      "label": "S3_strong_turn",
+      "type": "synthetic",
+      "n_frames": 61,
+      "turn_frames": 7,
+      "max_abs_omega_deg_s": 1.2
+    },
+    {
+      "label": "A1_T06677",
+      "tid": "T06677",
+      "n_frames": 77,
+      "kept_anchors": 60,
+      "raw_points": 77,
+      "anchor_med_dev_km": 0.15133001120583991,
+      "spd_min_ms": 159.88906747477944,
+      "spd_max_ms": 224.45251933138707,
+      "max_abs_omega_deg_s": 0.38372447813882166,
+      "turn_frames": 8,
+      "type": "adsb_surgical"
+    },
+    {
+      "label": "A2_T14342",
+      "tid": "T14342",
+      "n_frames": 67,
+      "kept_anchors": 59,
+      "raw_points": 67,
+      "anchor_med_dev_km": 0.16781690602861052,
+      "spd_min_ms": 81.89804654614274,
+      "spd_max_ms": 232.21539612891866,
+      "max_abs_omega_deg_s": 0.7831880148092215,
+      "turn_frames": 10,
+      "type": "adsb_surgical"
+    },
+    {
+      "label": "A3_T07010",
+      "tid": "T07010",
+      "n_frames": 69,
+      "kept_anchors": 49,
+      "raw_points": 69,
+      "anchor_med_dev_km": 0.16386573648378064,
+      "spd_min_ms": 158.9102436399648,
+      "spd_max_ms": 237.97650125907177,
+      "max_abs_omega_deg_s": 0.911597088307853,
+      "turn_frames": 25,
+      "type": "adsb_surgical"
+    },
+    {
+      "label": "A4_T18364",
+      "tid": "T18364",
+      "n_frames": 70,
+      "kept_anchors": 51,
+      "raw_points": 70,
+      "anchor_med_dev_km": 0.13462306443544575,
+      "spd_min_ms": 190.7516965144589,
+      "spd_max_ms": 242.82665965855887,
+      "max_abs_omega_deg_s": 0.9733135936145081,
+      "turn_frames": 21,
+      "type": "adsb_surgical"
+    }
+  ]
+}
