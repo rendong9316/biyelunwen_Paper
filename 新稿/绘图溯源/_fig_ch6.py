@@ -70,7 +70,7 @@ def fig6_2():
     ax.set_ylim(0, 4.2)
     ax.axis("off")
     _box(ax, (0.2, 1.45), (2.25, 1.25), "ADS-B轨迹\n运动与转弯特征")
-    _box(ax, (3.15, 1.45), (2.4, 1.25), "IMM 转弯率模型集\n与实际机动匹配程度")
+    _box(ax, (3.15, 1.45), (2.4, 1.25), "单站滤波架构与模型集\n（宽网格IMM vs RSM-IMM）")
     _box(ax, (6.25, 2.55), (2.35, 1.10), "单站误差与\n位置协方差诊断")
     _box(ax, (6.25, 0.65), (2.35, 1.10), "两站误差相关性\n中心化与非中心化指标")
     _box(ax, (9.4, 1.45), (2.35, 1.25), "在线状态融合\n精度与负增益频次")
@@ -81,7 +81,7 @@ def fig6_2():
         ax.annotate("", xy=end, xytext=start,
                     arrowprops={"arrowstyle": "->", "color": "black", "lw": 1.1})
     ax.text(6, 0.12,
-            "实验检验：在同一在线链路和配对随机种子下调整模型集，分别观测误差诊断与融合结果",
+            "实验检验：在同一在线链路和配对随机种子下对比前端滤波配置，分别观测误差诊断与融合结果",
             ha="center", fontsize=9)
     fig.tight_layout()
     fig.savefig(OUT / "fig6_2_mechanism.png", dpi=220, bbox_inches="tight")
@@ -106,13 +106,13 @@ def fig6_3():
         for y0, y1 in zip(a, b):
             ax.plot([0, 1], [y0, y1], color="0.78", lw=0.7, zorder=1)
         ax.scatter(np.zeros(len(a)), a, s=19, color="0.35", zorder=2,
-                   label="转弯率0.7/1.5°/s")
+                   label="传统宽网格 IMM-UKF (0.7/1.5°/s)")
         ax.scatter(np.ones(len(b)), b, s=24, marker="^", facecolors="white",
                    edgecolors="black", linewidths=0.8, zorder=3,
-                   label="巡航匹配0.05/0.2°/s")
+                   label="本文 RSM-IMM")
         ax.axhline(0, color="black", lw=0.8, ls="--")
         ax.set_title(title, fontsize=9.5)
-        ax.set_xticks([0, 1], ["较宽转弯率\n模型集", "巡航匹配\n模型集"])
+        ax.set_xticks([0, 1], ["传统宽网格\nIMM-UKF", "本文\nRSM-IMM"])
         ax.grid(axis="y", ls=":", color="0.88")
         ax.text(0.04, 0.96,
                 f"负增益：{int((a < 0).sum())}/{len(seeds)} → {int((b < 0).sum())}/{len(seeds)}",
@@ -125,7 +125,7 @@ def fig6_3():
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False,
                bbox_to_anchor=(0.5, -0.01), fontsize=8.5)
-    fig.suptitle("两组模型集在共同目标历元上的融合收益（20个配对随机种子）", y=1.02)
+    fig.suptitle("两组前端滤波配置在共同目标历元上的融合收益（20个配对随机种子）", y=1.02)
     fig.tight_layout(rect=(0, 0.09, 1, 0.98))
     fig.savefig(OUT / "fig6_3_negative_gain.png", dpi=220, bbox_inches="tight")
     plt.close(fig)

@@ -29,9 +29,12 @@ for seed=seeds
     elseif strcmp(mode,'model')
         for cfg={'wide','cruise'}
             p=freeze(simulation_params_oracle(),seed);
-            % 模型集敏感性：只改变CT转弯率，其余参数及检测随机流相同。
+            % 前端模型与滤波对比：wide 使用传统宽网格 IMM-UKF，cruise 使用第 4 章 RSM-IMM。
             if strcmp(cfg{1},'wide')
-                p.imm_ct_omega_slow_deg=.7;p.imm_ct_omega_fast_deg=1.5;
+                p.imm_variant='std'; p.imm_ct_fixed_Q_scale=1.0;
+                p.imm_ct_omega_slow_deg=.7; p.imm_ct_omega_fast_deg=1.5;
+            else
+                p.imm_variant='rsm_imm';
             end
             execute('adsb_0002',cfg{1},p,out);
         end
@@ -42,7 +45,9 @@ end
 function p=freeze(p,seed)
 p.random_seed=seed;p.dt_sec=30;
 p.ukf_process_accel_psd_m2_s3=6;
+p.imm_variant='rsm_imm';
 p.imm_ct_omega_slow_deg=.05;p.imm_ct_omega_fast_deg=.2;
+p.dualgate_T1_km=80;
 p.online_assoc_method='dualgate';p.online_fusion_method='SCC';
 p.online_M=6;p.online_N=8;
 p.online_fusion_methods={'SCC'};
@@ -55,7 +60,7 @@ dest=fullfile(out,[stem '_samples.csv']);
 configfile=fullfile(out,[stem '_configuration.json']);
 if isfile(dest)&&isfile(configfile)
     old=jsondecode(fileread(configfile));
-    if isfield(old,'extraction_version')&&old.extraction_version==4
+    if isfield(old,'extraction_version')&&old.extraction_version==5
         fprintf('已有完整导出 %s\n',stem);return;
     end
 end
@@ -122,8 +127,9 @@ end
 writetable(lengths,fullfile(out,[stem '_lengths.csv']));
 fid=fopen(fullfile(out,[stem '_log.txt']),'w','n','UTF-8');fprintf(fid,'%s',log);fclose(fid);
 meta=struct('matlab',version,'scene',scene,'seed',p.random_seed,'q',6, ...
+    'imm_variant',p.imm_variant,'T1_km',p.dualgate_T1_km, ...
     'slow',p.imm_ct_omega_slow_deg,'fast',p.imm_ct_omega_fast_deg, ...
-    'filter','第四章完整预测协方差重采样','causal',true,'extraction_version',4,'params',p);
+    'filter','第四章RSM-IMM与低精度双站基线','causal',true,'extraction_version',5,'params',p);
 fid=fopen(fullfile(out,[stem '_configuration.json']),'w','n','UTF-8');
 fprintf(fid,'%s',jsonencode(meta));fclose(fid);
 writetable(samples,dest);

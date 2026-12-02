@@ -12,6 +12,15 @@
 %   Model 5: CTR-slow (right turn) - turn rate = -0.7 deg/s
 
 function varargout = ukf_imm(action, varargin)
+    if strcmp(action, 'create') && ~isempty(varargin) && isstruct(varargin{1}) && ...
+            isfield(varargin{1}, 'imm_variant') && strcmp(varargin{1}.imm_variant, 'rsm_imm')
+        varargout{1} = ukf_rsm_imm('create', varargin{:});
+        return;
+    elseif ~strcmp(action, 'create') && ~isempty(varargin) && isstruct(varargin{1}) && ...
+            isfield(varargin{1}, 'filter_type') && strcmp(varargin{1}.filter_type, 'rsm_imm')
+        [varargout{1:nargout}] = ukf_rsm_imm(action, varargin{:});
+        return;
+    end
     switch action
         case 'create'
             varargout{1} = create_imm(varargin{:});

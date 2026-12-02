@@ -30,14 +30,14 @@ def main():
         for group in ['wide','cruise']:
             config=json.loads((RUNS/f'{group}_{seed}_configuration.json').read_text(encoding='utf-8'))
             assert 'R2023a' in config['matlab'] and config['q']==6
-            assert config.get('extraction_version',0)>=2
+            assert config.get('extraction_version',0)>=5
             p=config['params'];assert p['online_M']==6 and p['online_N']==8
             assert p['online_fusion_methods']==['SCC']
-            configs.append({k:v for k,v in p.items() if k not in ['imm_ct_omega_slow_deg','imm_ct_omega_fast_deg']})
+            configs.append({k:v for k,v in p.items() if k not in ['imm_ct_omega_slow_deg','imm_ct_omega_fast_deg','imm_variant','imm_ct_fixed_Q_scale']})
             df=pd.read_csv(RUNS/f'{group}_{seed}_samples.csv').query('n_sources == 2')
             assert not df.duplicated(['target','frame']).any()
             tables.append(df.set_index(['target','frame']))
-        assert configs[0]==configs[1],f'模型集之外的参数不相同 seed={seed}'
+        assert configs[0]==configs[1],f'前端滤波配置之外的参数不相同 seed={seed}'
         common=tables[0].index.intersection(tables[1].index)
         assert len(common)==int(records[records.seed.eq(seed)].n.iloc[0])
         assert np.allclose(tables[0].loc[common,['truth_lon','truth_lat']],
@@ -51,20 +51,22 @@ def main():
     assert np.allclose(coverage.geometric_normalized_system/coverage.geometry_ceiling_ratio,
                        coverage.union_realization)
     coverage_summary=pd.read_csv(DATA/'coverage_common_window.csv').groupby('case').union_realization.mean()
-    assert np.isclose(coverage_summary.min(),.938,atol=.003)
+    assert np.isclose(coverage_summary.min(),.939,atol=.003)
     assert np.isclose(coverage_summary.max(),.959,atol=.003)
     systems=pd.read_csv(DATA/'system_segment_summary.csv')
     assert len(systems)==3 and systems.targets_with_local_output.eq(59).all()
     for seed in range(protocol['system_seeds'][0],protocol['system_seeds'][1]+1):
         config=json.loads((RUNS/f'system_{seed}_configuration.json').read_text(encoding='utf-8'))
-        assert config.get('extraction_version',0)>=4
-    assert np.allclose(systems.mean_track_ratio.mean(),1.265,atol=.002)
-    assert np.allclose(systems.system_rmse.mean(),5.126,atol=.01)
+        assert config.get('extraction_version',0)>=5
+    assert np.allclose(systems.mean_track_ratio.mean(),1.263,atol=.003)
+    assert np.allclose(systems.system_rmse.mean(),12.756,atol=.02)
     paired=pd.read_csv(DATA/'model_paired_summary.csv').set_index('metric')
     assert paired.loc['system_rmse','wide_negative']==0
     assert paired.loc['system_rmse','cruise_negative']==0
-    assert np.isclose(paired.loc['system_rmse','wide_mean'],5.280,atol=.01)
-    assert np.isclose(paired.loc['system_rmse','cruise_mean'],5.041,atol=.01)
+    assert paired.loc['gain_median','cruise_negative']==0
+    assert paired.loc['gain_p90','cruise_negative']==0
+    assert np.isclose(paired.loc['system_rmse','wide_mean'],13.070,atol=.02)
+    assert np.isclose(paired.loc['system_rmse','cruise_mean'],11.792,atol=.02)
     # 解析边界确实使静态方差比等于1；k为标准差比。
     for k in [1.,1.4,2.,3.]:
         rho=(1+k*k)/(2*k**3)

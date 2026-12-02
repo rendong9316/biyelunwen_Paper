@@ -1,37 +1,37 @@
 场景 adsb_0002：42 条航迹，240 帧（dt=30s）
-  配准[mean] 命中缓存 cc47a8b0
-R1 偏差估计: dr=48648m, da=-3.00deg (真实: 20000m, -3.00deg)
-R2 偏差估计: dr=15759m, da=3.50deg (真实: -15000m, 3.50deg)
+  配准[mean] 命中缓存 7c76ec40
+R1 偏差估计: dr=48648m, da=-3.01deg (真实: 20000m, -3.00deg)
+R2 偏差估计: dr=15759m, da=3.49deg (真实: -15000m, 3.50deg)
 
 ========== PAPER METRICS (online): adsb_0002 ==========
 targets=42  frames=240
 
 [1] RMSE (km)
-  R1_only   n= 1317  rms= 10.761
-  R2_only   n= 1319  rms=  9.966
-  SCC       n=  962  rms=  5.310
+  R1_only   n= 1317  rms= 19.178
+  R2_only   n= 1319  rms= 19.381
+  SCC       n=  901  rms= 12.327
 
 [2] TRACK LENGTH (frames)
   R1: total=42  real=42 (mean=37.0)  false=0
   R2: total=42  real=42 (mean=36.7)  false=0
-  系统航迹: 目标 42，比值均值 0.987 中位 1.000，延长 9 缩短 7
+  系统航迹: 目标 42，比值均值 0.963 中位 1.000，延长 7 缩短 17
 
 [3] MATCHING
-  pairs=41  correct=41  wrong=0  missed=1  precision=100.0%  recall=97.6%
+  pairs=40  correct=40  wrong=0  missed=2  precision=100.0%  recall=95.2%
 
 [4] FALSE TRACK RATE
   R1=0.0%  R2=0.0%
 
 [5] FUSION COVERAGE
-  both=1165  R1_only=523  R2_only=231  coverage=60.7%
+  both=1099  R1_only=615  R2_only=205  coverage=57.3%
 
 [6] COMMON-FRAME RMSE (fair comparison)
-  n=962  R1=7.147  R2=6.918  fused=5.310  gain_vs_best_single=23.3%
+  n=901  R1=16.086  R2=17.886  fused=12.327  gain_vs_best_single=23.4%
 
 [7] CONSISTENCY / LIMITS
-  NEES: R1=2.83  R2=1.31   [consistent ~2]
-  rho(R1,R2)=+0.217
-  theoretical: indep=4.971  optimal(rho)=5.484  actual=5.310
+  NEES: R1=2.74  R2=2.29   [consistent ~2]
+  rho(R1,R2)=+0.224
+  theoretical: indep=11.960  optimal(rho)=13.221  actual=12.327
 ====================================================
 
 主链路完成：240 帧

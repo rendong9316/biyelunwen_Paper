@@ -329,12 +329,14 @@ function detList = generate_one_frame_detections(radar_id, params, truth_all, t_
         range_bias = params.radar1_range_bias_m; az_bias = params.radar1_azimuth_bias_deg;
         beam_center = params.radar1_beam_center_deg;
         range_noise = params.radar1_range_noise_std_m; az_noise = params.radar1_azimuth_noise_std_deg;
+        rv_noise = params.radar1_radial_vel_noise_std_ms;
     else
         rx_lon = params.radar2_lon; rx_lat = params.radar2_lat;
         tx_lon = params.radar2_tx_lon; tx_lat = params.radar2_tx_lat;
         range_bias = params.radar2_range_bias_m; az_bias = params.radar2_azimuth_bias_deg;
         beam_center = params.radar2_beam_center_deg;
         range_noise = params.radar2_range_noise_std_m; az_noise = params.radar2_azimuth_noise_std_deg;
+        rv_noise = params.radar2_radial_vel_noise_std_ms;
     end
 
     tgt_states = build_target_states_at_time(truth_all, t_now);
@@ -346,7 +348,7 @@ function detList = generate_one_frame_detections(radar_id, params, truth_all, t_
     restore_stream = onCleanup(@() RandStream.setGlobalStream(prev_stream)); %#ok<NASGU>
 
     detRaw = generate_frame_detections_multi(rx_lon, rx_lat, tx_lon, tx_lat, tgt_states, ...
-        frame_id, t_now, range_bias, az_bias, beam_center, params, range_noise, az_noise);
+        frame_id, t_now, range_bias, az_bias, beam_center, params, range_noise, az_noise, rv_noise);
 
     dets = cell(1, length(detRaw));
     for d = 1:length(detRaw)

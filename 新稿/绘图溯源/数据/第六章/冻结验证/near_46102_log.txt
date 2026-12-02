@@ -7,9 +7,9 @@ R2 偏差估计: dr=0m, da=0.00deg (真实: 0m, 0.00deg)
 targets=1  frames=129
 
 [1] RMSE (km)
-  R1_only   n=   54  rms=  4.063
-  R2_only   n=   50  rms=  5.569
-  SCC       n=   18  rms=  2.485
+  R1_only   n=   54  rms= 10.014
+  R2_only   n=   50  rms= 15.790
+  SCC       n=   18  rms=  5.819
 
 [2] TRACK LENGTH (frames)
   R1: total=1  real=1 (mean=54.0)  false=0
@@ -26,12 +26,12 @@ targets=1  frames=129
   both=18  R1_only=39  R2_only=32  coverage=20.2%
 
 [6] COMMON-FRAME RMSE (fair comparison)
-  n=18  R1=3.602  R2=5.030  fused=2.485  gain_vs_best_single=31.0%
+  n=18  R1=13.858  R2=16.371  fused=5.819  gain_vs_best_single=58.0%
 
 [7] CONSISTENCY / LIMITS
-  NEES: R1=0.62  R2=0.39   [consistent ~2]
-  rho(R1,R2)=-0.039
-  theoretical: indep=2.929  optimal(rho)=2.874  actual=2.485
+  NEES: R1=0.94  R2=1.19   [consistent ~2]
+  rho(R1,R2)=+0.679
+  theoretical: indep=10.577  optimal(rho)=13.510  actual=5.819
 ====================================================
 
 主链路完成：129 帧
