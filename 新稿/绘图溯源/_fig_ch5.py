@@ -81,21 +81,21 @@ def fig5_1():
     ax.axis('off')
     fig.subplots_adjust(left=0.02, right=0.98, bottom=0.02, top=0.98)
 
-    ax.text(6.0, 5.65, '基于四维联合似然与竞争裕度的全局序贯在线配对（JLR-SPRT）流程',
+    ax.text(6.0, 5.65, '四维联合似然全局在线配对（JLGA）流程',
             ha='center', va='center', fontsize=11.5, color=INK)
 
     # 上行主处理链（5 步）
     y_top, h_top = 3.65, 1.38
     _box(ax, 0.25, y_top, 1.95, h_top,
-         '双站自由局部航迹\nRSM-IMM 四维状态\n与各向异性协方差', size=9.0)
+         '双站自由局部航迹\nBA-IMM 四维状态\n与各向异性协方差', size=9.0)
     _box(ax, 2.55, y_top, 2.15, h_top,
-         '速度正则化 4D 检验\n保留位置椭圆特征\n计算尺度不变 LLR', size=9.0)
+         '速度正则化 4D 检验\n保留位置椭圆特征\n计算尺度不变似然比', size=9.0)
     _box(ax, 5.05, y_top, 2.00, h_top,
-         '折扣截断 SPRT 递推\n指数遗忘与下截断\n抑制微弱漂移累误', size=9.0)
+         '折扣截断证据累积\n指数遗忘与下截断\n抑制微弱漂移累误', size=9.0)
     _box(ax, 7.40, y_top, 2.05, h_top,
-         '全局二分图最优指派\n正似然子图 1 对 1\n最大化总累积似然', size=9.0)
+         '全局二分图最优指派\n正证据子图 1 对 1\n最大化总累积得分', size=9.0)
     _box(ax, 9.80, y_top, 1.95, h_top,
-         '次优排除裕度判决\n无竞争用单对门限\n有竞争切紧缩门限', size=9.0)
+         '次优排除裕度判决\n无竞争用基础门限\n有竞争切紧缩门限', size=9.0)
 
     yc = y_top + h_top / 2
     _edge(ax, [(2.22, yc), (2.53, yc)])
@@ -141,7 +141,7 @@ def fig5_2():
         ('S4_dense_adsb', '（d）S4 高并发实测走廊（峰值并发 27）'),
     ]
     methods = ['nn', 'sequential', 'dualgate', 'mewf', 'jlr_sprt']
-    m_labels = ['最近邻\nNN', '序贯\nSeq', '双门限\nDualGate', '多证据\nMEWF', 'JLR-SPRT\n（本文）']
+    m_labels = ['最近邻\nNN', '序贯\nSeq', '双门限\nDualGate', '多证据\nMEWF', 'JLGA\n（本文）']
 
     fig, axes = plt.subplots(2, 2, figsize=(10.6, 7.0), layout='constrained')
     x = np.arange(len(methods))
@@ -204,7 +204,7 @@ def fig5_2():
     leg_handles = [
         Patch(facecolor='#D9E2EC', edgecolor='#1F2933', linewidth=0.9, label='查准率（%）'),
         Patch(facecolor='#829AB1', edgecolor='#1F2933', linewidth=0.9, hatch='///', label='查全率（%）'),
-        Patch(facecolor='#2B6CB0', edgecolor='#1F2933', linewidth=1.2, hatch='///', label='JLR-SPRT（本文）'),
+        Patch(facecolor='#2B6CB0', edgecolor='#1F2933', linewidth=1.2, hatch='///', label='JLGA（本文）'),
         Line2D([0], [0], color='#B91C1C', marker='D', markersize=5.2, linewidth=1.5, label='加权代价 C'),
     ]
     fig.legend(handles=leg_handles, loc='upper center', bbox_to_anchor=(0.5, 1.045),
@@ -263,9 +263,9 @@ def fig5_3():
                ('S4_dense_adsb', 'S4 高并发走廊')]
         vars_order = [
             ('A0_dualgate',  'A0 双门限基线',    '#CBD5E1', ''),
-            ('A1_4d_greedy', 'A1 4D-SPRT 贪心',  '#94A3B8', '///'),
+            ('A1_4d_greedy', 'A1 4D证据+贪心',  '#94A3B8', '///'),
             ('A2_4d_global', 'A2 +全局二分图指派', '#60A5FA', ''),
-            ('A3_jlr_sprt',  'A3 +次优裕度（完整）', '#1D4ED8', ''),
+            ('A3_jlr_sprt',  'A3 +次优裕度（JLGA）', '#1D4ED8', ''),
         ]
         gx = np.arange(len(scs))
         bw = 0.19
