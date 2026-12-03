@@ -59,14 +59,14 @@ def main():
         config=json.loads((RUNS/f'system_{seed}_configuration.json').read_text(encoding='utf-8'))
         assert config.get('extraction_version',0)>=5
     assert np.allclose(systems.mean_track_ratio.mean(),1.263,atol=.003)
-    assert np.allclose(systems.system_rmse.mean(),12.756,atol=.02)
+    assert np.allclose(systems.system_rmse.mean(),12.902,atol=.02)
     paired=pd.read_csv(DATA/'model_paired_summary.csv').set_index('metric')
     assert paired.loc['system_rmse','wide_negative']==0
     assert paired.loc['system_rmse','cruise_negative']==0
     assert paired.loc['gain_median','cruise_negative']==0
     assert paired.loc['gain_p90','cruise_negative']==0
-    assert np.isclose(paired.loc['system_rmse','wide_mean'],13.070,atol=.02)
-    assert np.isclose(paired.loc['system_rmse','cruise_mean'],11.792,atol=.02)
+    assert np.isclose(paired.loc['system_rmse','wide_mean'],13.134,atol=.02)
+    assert np.isclose(paired.loc['system_rmse','cruise_mean'],11.939,atol=.02)
     # 解析边界确实使静态方差比等于1；k为标准差比。
     for k in [1.,1.4,2.,3.]:
         rho=(1+k*k)/(2*k**3)

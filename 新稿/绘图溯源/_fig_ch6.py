@@ -70,7 +70,7 @@ def fig6_2():
     ax.set_ylim(0, 4.2)
     ax.axis("off")
     _box(ax, (0.2, 1.45), (2.25, 1.25), "ADS-B轨迹\n运动与转弯特征")
-    _box(ax, (3.15, 1.45), (2.4, 1.25), "单站滤波架构与模型集\n（宽网格IMM vs RSM-IMM）")
+    _box(ax, (3.15, 1.45), (2.4, 1.25), "单站滤波架构与模型集\n（宽网格IMM vs BA-IMM）")
     _box(ax, (6.25, 2.55), (2.35, 1.10), "单站误差与\n位置协方差诊断")
     _box(ax, (6.25, 0.65), (2.35, 1.10), "两站误差相关性\n中心化与非中心化指标")
     _box(ax, (9.4, 1.45), (2.35, 1.25), "在线状态融合\n精度与负增益频次")
@@ -109,10 +109,10 @@ def fig6_3():
                    label="传统宽网格 IMM-UKF (0.7/1.5°/s)")
         ax.scatter(np.ones(len(b)), b, s=24, marker="^", facecolors="white",
                    edgecolors="black", linewidths=0.8, zorder=3,
-                   label="本文 RSM-IMM")
+                   label="本文 BA-IMM")
         ax.axhline(0, color="black", lw=0.8, ls="--")
         ax.set_title(title, fontsize=9.5)
-        ax.set_xticks([0, 1], ["传统宽网格\nIMM-UKF", "本文\nRSM-IMM"])
+        ax.set_xticks([0, 1], ["传统宽网格\nIMM-UKF", "本文\nBA-IMM"])
         ax.grid(axis="y", ls=":", color="0.88")
         ax.text(0.04, 0.96,
                 f"负增益：{int((a < 0).sum())}/{len(seeds)} → {int((b < 0).sum())}/{len(seeds)}",

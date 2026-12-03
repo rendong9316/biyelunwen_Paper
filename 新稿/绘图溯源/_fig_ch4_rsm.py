@@ -40,7 +40,7 @@ LABEL_MAP = {
     'Sit_ATPM':   'Sit-ATPM',
     'VB_IMM':     'VB-IMM',
     'SAFE_IMM':   'SAFE-IMM',
-    'RSM_IMM':    'RSM-IMM',
+    'BA_IMM':     'BA-IMM',
 }
 
 
@@ -60,23 +60,23 @@ def fig4_1_architecture():
     # 两层虚线大框（中间留出充足白空放反馈与量测输入标注）
     ax.add_patch(Rectangle((0.25, 4.15), 12.1, 2.55, facecolor='none',
                            edgecolor='black', lw=1.0, ls='--'))
-    ax.text(0.42, 6.53, '动态先验层', fontsize=10.8, va='top')
+    ax.text(0.42, 6.53, '先验标定与期望模态交互层', fontsize=10.8, va='top')
 
     ax.add_patch(Rectangle((0.25, 0.30), 12.1, 2.55, facecolor='none',
                            edgecolor='black', lw=1.0, ls='--'))
-    ax.text(0.42, 2.68, '鲁棒推断层', fontsize=10.8, va='top')
+    ax.text(0.42, 2.68, '有界协方差自适应推断层', fontsize=10.8, va='top')
 
     boxes = [
         # Layer 1
-        (0.50, 4.45, 2.55, 1.45, 'ADS-B 统计先验\n民航巡航数据标定\nWeibull驻留与\nLloyd-Max双档网格'),
-        (3.60, 4.45, 2.55, 1.45, '半马尔可夫转移演化\n驻留风险 $h_{\\mathrm{CT}}(\\tau_k)$\n构建 $\\boldsymbol{\\Pi}(\\tau_k)$'),
-        (6.70, 4.45, 2.65, 1.45, '置信收缩期望模态(EMA)\n5固定锚点 + 1动态模态\n$\\hat{\\omega}_{\\mathrm{EMA},k}$ 连续跟踪'),
+        (0.50, 4.45, 2.55, 1.45, 'ADS-B 统计先验\n5 锚点转弯率网格\n异质过程噪声 $q_6$'),
+        (3.60, 4.45, 2.55, 1.45, '连续时间转移矩阵\n$\\boldsymbol{\\Pi}_6=\\exp(\\boldsymbol{G}_6\\Delta t)$\n漏检帧自然按步累乘'),
+        (6.70, 4.45, 2.65, 1.45, '置信收缩期望模态(EMA)\n5 固定锚点 + 1 动态模态\n$\\hat{\\omega}_{\\mathrm{EMA},k}$ 连续逼近'),
         (9.90, 4.45, 2.15, 1.45, 'IMM 条件混合\n$c_j,\\ \\mu_{i|j}$\n$(\\hat{\\boldsymbol{X}}_{0j},\\boldsymbol{P}_{0j})$'),
         # Layer 2
-        (9.75, 0.65, 2.30, 1.45, '6路并行UKF预测\n完整预测协方差\nSigma点重采样'),
-        (6.65, 0.65, 2.55, 1.45, '重尾Student-t似然\n抑制25–38 km粗噪声\n诱发虚假切模'),
-        (3.55, 0.65, 2.55, 1.45, '模态有界VB-IW更新\n逆威沙特共轭迭代(2步)\n在线校准预测协方差'),
-        (0.50, 0.65, 2.50, 1.45, '完整高斯混合输出\n状态 $\\hat{\\boldsymbol{X}}_k$ 与协方差 $\\boldsymbol{P}_k$\n(送至第5/6章关联融合)'),
+        (9.75, 0.65, 2.30, 1.45, '6 路并行 UKF 预测\n完整预测协方差\nSigma 点重采样'),
+        (6.65, 0.65, 2.55, 1.45, '有界标量协方差膨胀\n基于后验二阶残差 $\\boldsymbol{A}_k$\n$s_k\\in[1,s_{\\max}]$ (2 步迭代)'),
+        (3.55, 0.65, 2.55, 1.45, '标准高斯模态似然\n更新后验概率 $\\mu_k^{(j)}$\n漏检帧维持先验 $c_j$'),
+        (0.50, 0.65, 2.50, 1.45, '完整高斯混合输出\n状态 $\\hat{\\boldsymbol{X}}_k$ 与协方差 $\\boldsymbol{P}_k$\n(送至第 5/6 章关联融合)'),
     ]
     for x, y, w, h, txt in boxes:
         ax.add_patch(Rectangle((x, y), w, h, facecolor='white', edgecolor='black', lw=1.15))
@@ -99,7 +99,7 @@ def fig4_1_architecture():
     ax.plot([2.55, 2.55, 4.85], [2.10, 3.55, 3.55], color='black', lw=1.05, ls=':')
     ax.annotate('', xy=(4.85, 4.45), xytext=(4.85, 3.55),
                 arrowprops={'arrowstyle': '->', 'color': 'black', 'lw': 1.05, 'ls': ':'})
-    ax.text(3.70, 3.55, '后验 $\\mu_k^{(j)}$ 与驻留时钟 $\\tau_k$ 反馈',
+    ax.text(3.70, 3.55, '后验模态概率 $\\mu_k^{(j)}$ 反馈',
             fontsize=9.3, ha='center', va='center',
             bbox={'facecolor': 'white', 'edgecolor': 'none', 'pad': 2.5})
 
@@ -162,11 +162,11 @@ def fig4_2_adsb_prior():
 
 
 def fig4_3_sota_ablation():
-    """图 4-3：50 种子 7 场景单站 SOTA 对比、逐步消融与协方差一致性。"""
+    """图 4-3：50 种子 7 场景单站算法对比、纯净 4 步消融与协方差一致性。"""
     df = pd.read_csv(DATA / 'ch4_single_mc.csv')
-    sota_order = ['CV_UKF', 'Orig_IMM', 'Std_IMM', 'IMM_CKF', 'Bayes_ATPM', 'Sit_ATPM', 'VB_IMM', 'SAFE_IMM', 'RSM_IMM']
-    abl_order  = ['Std_IMM', 'A1_SM', 'A2_SM_EMA', 'A3_SM_EMA_t', 'RSM_IMM']
-    abl_labels = ['基线\nStd-IMM', '+半马尔可夫\n(+SM)', '+期望模态\n(+EMA)', '+重尾似然\n(+Student-t)', '+变分校准\n(RSM-IMM)']
+    sota_order = ['CV_UKF', 'Orig_IMM', 'Std_IMM', 'IMM_CKF', 'Bayes_ATPM', 'Sit_ATPM', 'VB_IMM', 'SAFE_IMM', 'BA_IMM']
+    abl_order  = ['BA_A0_Base5', 'BA_A1_Scale', 'BA_A2_6M', 'BA_IMM']
+    abl_labels = ['A0: 5模型\n先验基准', 'A1: +有界\n标量膨胀', 'A2: +6模型\n缓冲结构', 'A3: +期望模态\n(BA-IMM)']
 
     fig, axes = plt.subplots(2, 2, figsize=(11.5, 8.2), layout='constrained')
 
@@ -225,12 +225,12 @@ def fig4_3_sota_ablation():
         'Sit_ATPM':   (16, -24),
         'VB_IMM':     (-66, -26),
         'SAFE_IMM':   (-15, 12),
-        'RSM_IMM':    (-54, 8),
+        'BA_IMM':     (-52, 8),
     }
     for m in sota_order:
         nx = gc.loc[m, 'nees_cov95'] * 100
         py = gc.loc[m, 'pos_cov95'] * 100
-        is_our = (m == 'RSM_IMM')
+        is_our = (m == 'BA_IMM')
         col = C_RED if is_our else (C_ORANGE if m == 'SAFE_IMM' else C_NAVY)
         mk = '*' if is_our else 'o'
         sz = 160 if is_our else 50
@@ -271,7 +271,7 @@ def fig4_4_tracking_demo():
     ax.plot(rx, ry, color='black', lw=2.0, label='参考真值', zorder=4)
     ax.plot(cx, cy, ':', color=C_ORANGE, lw=1.4, label='CV-UKF', zorder=3)
     ax.plot(sx, sy, '--', color=C_BLUE, lw=1.4, label='Std-IMM', zorder=3)
-    ax.plot(mx, my, '-', color=C_RED, lw=1.8, label='RSM-IMM', zorder=5)
+    ax.plot(mx, my, '-', color=C_RED, lw=1.8, label='BA-IMM', zorder=5)
     ax.set(xlabel='相对起点东向距离 / km', ylabel='相对起点北向距离 / km',
            title='（a）受控多转弯轨迹（S2）空间跟踪对比')
     ax.set_aspect('equal', adjustable='datalim')
@@ -294,7 +294,7 @@ def fig4_4_tracking_demo():
     ax.plot(t, p_ctl, '--', color=C_BLUE,   lw=1.4, label='左转锚点 $\\mu_{\\mathrm{CT}+}$')
     ax.plot(t, p_ctr, '-.', color=C_GREEN,  lw=1.4, label='右转锚点 $\\mu_{\\mathrm{CT}-}$')
     ax.set(xlabel='时间 / s', ylabel='模态后验概率', ylim=(-0.02, 1.06),
-           title='（b）RSM-IMM 模态概率演化（浅黄底为真实转弯段）')
+           title='（b）BA-IMM 模态概率演化（浅黄底为真实转弯段）')
     ax.grid(ls=':', color='0.85')
     ax.legend(frameon=True, facecolor='white', edgecolor='0.85', framealpha=0.92,
               fontsize=8.3, loc='center', bbox_to_anchor=(0.43, 0.50))
@@ -313,7 +313,7 @@ def fig4_4_tracking_demo():
     ax.scatter(zx, zy, s=16, facecolors='none', edgecolors=C_GRAY, alpha=0.65, lw=0.8, label='逐点定位')
     ax.plot(rx, ry, color='black', lw=2.0, label='ADS-B 参考真值', zorder=4)
     ax.plot(cx, cy, '--', color=C_BLUE, lw=1.4, label='CV-UKF', zorder=3)
-    ax.plot(mx, my, '-', color=C_RED, lw=1.8, label='RSM-IMM', zorder=5)
+    ax.plot(mx, my, '-', color=C_RED, lw=1.8, label='BA-IMM', zorder=5)
     ax.set(xlabel='相对起点东向距离 / km', ylabel='相对起点北向距离 / km',
            title='（c）实测 ADS-B 转弯轨迹（T06677）空间跟踪对比')
     ax.set_aspect('equal', adjustable='datalim')
@@ -329,7 +329,7 @@ def fig4_4_tracking_demo():
     ax.scatter(t1, d_a1['raw_err_km'], s=14, color=C_GRAY, alpha=0.65, label='逐点定位误差', zorder=2)
     ax.plot(t1, d_a1['cv_err_km'],  ':',  color=C_ORANGE, lw=1.5, label='CV-UKF', zorder=3)
     ax.plot(t1, d_a1['std_err_km'], '--', color=C_BLUE,   lw=1.4, label='Std-IMM', zorder=3)
-    ax.plot(t1, d_a1['rsm_err_km'], '-',  color=C_RED,    lw=1.9, label='RSM-IMM', zorder=4)
+    ax.plot(t1, d_a1['rsm_err_km'], '-',  color=C_RED,    lw=1.9, label='BA-IMM', zorder=4)
     ax.set(xlabel='时间 / s', ylabel='瞬时位置误差 / km',
            title='（d）T06677 瞬时位置误差时序（灰带为漏检外推帧）')
     ax.grid(ls=':', color='0.85')
@@ -381,7 +381,6 @@ def main():
     fig4_2_adsb_prior()
     fig4_3_sota_ablation()
     fig4_4_tracking_demo()
-    fig4_5_dual_synergy()
     print('All Chapter 4 figures generated.')
 
 

@@ -11,7 +11,7 @@ assert(isfolder(out), '请先运行 prepare_ch3_turn.py');
 p = params_coverage_registered();
 p.adsb_csv_path = fullfile(root, p.adsb_csv_path);
 p.calib_cache_enable = false;
-seeds = 42:51;
+seeds = 42:91;
 records = zeros(numel(seeds)*2, 12);
 for j = 1:numel(seeds)
     p.random_seed = seeds(j);
