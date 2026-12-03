@@ -47,7 +47,7 @@ def main():
     # 4. 核验第五章正文关键表述与无跨章剧透
     paper = PAPER.read_text(encoding='utf-8')
     ch5 = paper.split('# 第5章', 1)[1].split('# 第6章', 1)[0]
-    for must in ['JLR-SPRT', '99.27', '100.00', '99.15', '11.60', '0.30', '0.10',
+    for must in ['JLGA', '99.63', '100.00', '99.15', '11.40', '0.30', '0.10',
                  '[@tbl:ch5_compare]', '[@tbl:ch5_ablation]', '[@fig:ch5_mewf]',
                  '[@fig:ch5_compare]', '[@fig:ch5_confirm]']:
         assert must in ch5, f'第五章缺少关键内容：{must}'
