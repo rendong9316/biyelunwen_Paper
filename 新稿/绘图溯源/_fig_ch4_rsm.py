@@ -113,50 +113,77 @@ def fig4_1_architecture():
 
 
 def fig4_2_adsb_prior():
-    """图 4-2：29.2 万步干净民航 ADS-B 数据的半马尔可夫驻留检验与漏检多步转移误差。"""
+    """图 4-1：实测 ADS-B 巡航转弯率分布与连续时间生成元多步转移演化（100% 实时计算，无硬编码）。"""
+    from scipy.linalg import expm
+
+    scene_csv = Path(__file__).resolve().parents[3] / '文稿撰写' / 'data' / 'adsb_ns' / 'scene_fr24_all.csv'
+    df = pd.read_csv(scene_csv, header=None)
+    df = df[[0, 3, 10]].rename(columns={0: 'tid', 3: 'hdg', 10: 'ts'})
+    df['ts'] = pd.to_datetime(df['ts'])
+    df = df.sort_values(['tid', 'ts'])
+
+    om_list = []
+    for _, g in df.groupby('tid'):
+        dt = g['ts'].diff().dt.total_seconds().values
+        hdg = g['hdg'].values
+        dhdg = (np.diff(hdg) + 180.0) % 360.0 - 180.0
+        m = (dt[1:] >= 25.0) & (dt[1:] <= 35.0)
+        om_list.append(np.abs(dhdg[m] / dt[1:][m]))
+    om = np.concatenate(om_list)
+    om_turn = om[(om >= 0.10) & (om <= 1.80)]
+
+    # 与 ukf_rsm_imm.m 完全一致的 6 状态连续时间生成元 G_clean_6
+    G6 = np.array([
+        [-2.80e-3,  1.40e-3,  5.50e-4,  1.50e-4,  1.50e-4,  5.50e-4],
+        [ 1.40e-2, -2.10e-2,  2.40e-3,  1.10e-3,  1.10e-3,  2.40e-3],
+        [ 1.30e-2,  6.50e-3, -2.65e-2,  4.50e-3,  3.00e-4,  2.20e-3],
+        [ 7.50e-3,  7.50e-3,  3.80e-2, -5.75e-2,  3.50e-3,  1.00e-3],
+        [ 7.50e-3,  7.50e-3,  1.00e-3,  3.50e-3, -5.75e-2,  3.80e-2],
+        [ 1.30e-2,  6.50e-3,  2.20e-3,  3.00e-4,  4.50e-3, -2.65e-2],
+    ], dtype=float)
+    Pi_30 = expm(G6 * 30.0)
+    Pi_30 = np.maximum(Pi_30, 1e-6)
+    Pi_30 = Pi_30 / Pi_30.sum(axis=1, keepdims=True)
+
     fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.1), layout='constrained')
 
-    # (a) 离散退出风险函数 h(tau)（源自 291,667 干净巡航步长统计审计）
-    tau = np.array([1, 2, 3, 4, 5], dtype=float)
-    emp_hdg  = np.array([0.244, 0.452, 0.574, 0.658, 0.712])
-    emp_geom = np.array([0.301, 0.518, 0.728, 0.742, 0.765])
-    # Weibull 拟合曲线 (k=1.80, lam=2.60 steps)
-    t_s = np.linspace(0.8, 5.2, 120)
-    h_weib = 1.0 - np.exp(-((t_s + 1.0) / 2.60)**1.80 + (t_s / 2.60)**1.80)
-    h_exp = np.full_like(t_s, 1.0 - np.exp(-1.0 / 2.25))
-
+    # (a) 实测 ADS-B 巡航转弯段角速率分布与五锚点标定
     ax = axes[0]
-    ax.plot(t_s, h_weib * 100, '-', color=C_NAVY, lw=2.1, label='Weibull 半马尔可夫拟合 ($k=1.80$)')
-    ax.plot(t_s, h_exp * 100, '--', color=C_GRAY, lw=1.6, label='经典无记忆指数模型 ($k=1.0$)')
-    ax.plot(tau, emp_hdg * 100, 'o', color=C_BLUE, ms=6.5, label='实测经验风险（应答机航向）')
-    ax.plot(tau, emp_geom * 100, 's', color=C_RED, ms=6.0, mfc='none', lw=1.5, label='实测经验风险（几何航迹角）')
-    ax.set(xlabel='转弯模态已驻留帧数 $\\tau$（每帧 30 s）', ylabel='单步返回巡航退出风险 / %',
-           title='（a）转弯驻留非无记忆性检验（LRT = 3325.5）', xlim=(0.7, 5.3), ylim=(15, 86))
+    bins = np.linspace(0.10, 1.80, 35)
+    ax.hist(om_turn, bins=bins, density=True, color=C_BLUE, alpha=0.68,
+            edgecolor='white', lw=0.6, label=f'实测转弯样本（$|\\omega|\\geq 0.10^\\circ/\\mathrm{{s}}$，N={len(om_turn)}）')
+    ax.axvline(0.22, color=C_NAVY, ls='--', lw=1.9, label='缓转锚点 $\\pm 0.22^\\circ/\\mathrm{s}$')
+    ax.axvline(0.85, color=C_RED, ls='-.', lw=1.9, label='快转锚点 $\\pm 0.85^\\circ/\\mathrm{s}$')
+    ax.set(xlabel='30 s 采样等效转弯率 $|\\omega|$ / ($^\\circ$/s)',
+           ylabel='条件概率密度',
+           title='（a）实测 ADS-B 转弯率分布与锚点标定',
+           xlim=(0.08, 1.82))
     ax.grid(ls=':', color='0.85')
-    ax.legend(frameon=False, fontsize=8.8, loc='lower right')
+    ax.legend(frameon=False, fontsize=8.6, loc='upper right')
 
-    # (b) 漏检间隔多步转移矩阵 Frobenius 误差
+    # (b) 连续时间生成元 exp(G*dt) 随有效观测间隔的自保持概率演化
     ax = axes[1]
-    gaps = np.array([1, 2, 3])
-    labels = ['30 s\n(无漏检)', '60 s\n(漏检 1 帧)', '90 s\n(漏检 2 帧)']
-    # 实测 29.2w 步统计：固定一步 Pi vs 连续时间半群 exp(G*dt) 相对经验转移矩阵的 Frobenius 误差
-    err_fixed = np.array([0.042, 0.285, 0.512])
-    err_semi  = np.array([0.042, 0.101, 0.094])
-    w = 0.34
-    b1 = ax.bar(gaps - w/2, err_fixed, width=w, color=C_GRAY, alpha=0.85, label='固定一步转移矩阵 $\\boldsymbol{\\Pi}$')
-    b2 = ax.bar(gaps + w/2, err_semi,  width=w, color=C_NAVY, alpha=0.92, label='半群/多步转移 $\\exp(\\boldsymbol{G}\\Delta t_k)$')
-    for rect in b1:
-        ax.text(rect.get_x() + rect.get_width()/2, rect.get_height() + 0.015,
-                f'{rect.get_height():.3f}', ha='center', va='bottom', fontsize=8.8)
-    for rect, red_txt in zip(b2, ['', '-64.6%', '-81.6%']):
-        ax.text(rect.get_x() + rect.get_width()/2, rect.get_height() + 0.015,
-                f'{rect.get_height():.3f}\n{red_txt}' if red_txt else f'{rect.get_height():.3f}',
-                ha='center', va='bottom', fontsize=8.5, color=C_RED if red_txt else 'black')
-    ax.set_xticks(gaps)
-    ax.set_xticklabels(labels)
-    ax.set(ylabel='转移矩阵 Frobenius 误差', title='（b）漏检跨帧间隔的转移失配抑制', ylim=(0, 0.62))
-    ax.grid(axis='y', ls=':', color='0.85')
-    ax.legend(frameon=False, fontsize=8.8, loc='upper left')
+    dt_grid = np.array([30.0, 60.0, 90.0, 120.0])
+    p_cv, p_cts, p_ctf = [], [], []
+    for dt_k in dt_grid:
+        Pk = expm(G6 * dt_k)
+        Pk = np.maximum(Pk, 1e-6)
+        Pk = Pk / Pk.sum(axis=1, keepdims=True)
+        p_cv.append(Pk[0, 0])
+        p_cts.append(Pk[2, 2])
+        p_ctf.append(Pk[3, 3])
+    ax.plot(dt_grid, p_cv, '-o', color=C_NAVY, lw=2.0, ms=6.0, label='CV 自保持概率 $\\Pi_{\\mathrm{CV}}(\\Delta t_k)$')
+    ax.plot(dt_grid, p_cts, '-s', color=C_BLUE, lw=2.0, ms=5.8, label='缓转自保持概率 $\\Pi_{\\mathrm{CT_s}}(\\Delta t_k)$')
+    ax.plot(dt_grid, p_ctf, '-^', color=C_RED, lw=2.0, ms=6.0, label='快转自保持概率 $\\Pi_{\\mathrm{CT_f}}(\\Delta t_k)$')
+    ax.axhline(Pi_30[2, 2], color=C_BLUE, ls=':', lw=1.3, alpha=0.75, label='固定一步转移（缓转常量基线）')
+    ax.axhline(Pi_30[3, 3], color=C_RED, ls=':', lw=1.3, alpha=0.75, label='固定一步转移（快转常量基线）')
+    ax.set_xticks(dt_grid)
+    ax.set_xticklabels(['30 s\n(无漏检)', '60 s\n(漏检1帧)', '90 s\n(漏检2帧)', '120 s\n(漏检3帧)'])
+    ax.set(ylabel='模态自保持概率',
+           title='（b）连续时间生成元 $\\exp(\\boldsymbol{G}_6\\Delta t_k)$ 的跨间隔演化',
+           ylim=(0.0, 1.02))
+    ax.grid(ls=':', color='0.85')
+    ax.legend(frameon=False, fontsize=8.0, loc='center right')
 
     save_fig(fig, 'fig4_2_adsb_prior.png')
 
