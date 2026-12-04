@@ -13,6 +13,7 @@ DOC = BASE / "论文全文.md"
 MANIFEST = BASE / "图源清单.md"
 RE_IMG = re.compile(r"^!\[(.*?)\]\((.*?)\)\s*\{#fig:([A-Za-z0-9_\-]+)\}", re.M)
 RE_REF = re.compile(r"\[@fig:([A-Za-z0-9_\-]+)\]")
+CAPTION_MAX = 25  # 图注为一个短语，字符数上限
 
 
 def png_size(path):
@@ -58,6 +59,8 @@ def main():
                 problems.append(f"{figure} 未登记图源：{rel}")
             if not caption.strip():
                 problems.append(f"{figure} 缺少图注")
+            if len(caption) > CAPTION_MAX:
+                problems.append(f"{figure} 图注超过{CAPTION_MAX}字符（{len(caption)}）：{caption}")
             print("%-7s %-34s %-14s %8.0f %s" %
                   (figure, full.name, str(dimensions), size_kb, label))
     references = set(RE_REF.findall(text))
