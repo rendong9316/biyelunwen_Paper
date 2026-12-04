@@ -29,28 +29,60 @@ def main():
                       (*cfg[key], cfg[center]), cfg["half"])
                       for key, center in (("r1", "c1"), ("r2", "c2")))
         counts[flags] += 1
-    categories = [(False, False), (True, False), (False, True), (True, True)]
-    labels = ["两站均不可见", "仅 R1 可见", "仅 R2 可见", "两站同时可见"]
-    values = [counts[key] for key in categories]
-    total = sum(values)
-    assert total == len(rows) and total > 0
-    fig, ax = plt.subplots(figsize=(9, 4.3))
-    bars = ax.barh(labels[::-1], values[::-1], color=["#4b4b4b", "#868686", "#b5b5b5", "#dedede"],
-                   edgecolor="black", height=0.62)
-    for bar, value in zip(bars, values[::-1]):
-        ax.text(value + total * .012, bar.get_y() + bar.get_height() / 2,
-                f"{value:,}（{value / total:.1%}）", va="center", fontsize=11)
-    ax.set_xlim(0, max(values) * 1.42)
-    ax.set_xlabel("目标帧数（30 s / 帧）")
-    ax.set_title(f"主场景目标帧的覆盖状态（共 {total:,} 个）")
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.xaxis.grid(True, linestyle=":", alpha=.5)
-    ax.set_axisbelow(True)
-    fig.tight_layout()
+
+    n_out = counts[(False, False)]
+    n_r1_only = counts[(True, False)]
+    n_r2_only = counts[(False, True)]
+    n_both = counts[(True, True)]
+    n_union = n_r1_only + n_r2_only + n_both
+    n_r1_tot = n_r1_only + n_both
+    n_r2_tot = n_r2_only + n_both
+    assert n_out + n_union == len(rows) and n_union > 0
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.2), gridspec_kw={"width_ratios": [1.05, 1.0]})
+
+    # (a) 有效覆盖区内部三类构成（配色与图2-4一致：蓝仅R1、绿仅R2、紫共视）
+    labels_a = ["仅 R1 可见", "仅 R2 可见", "两站同时可见"]
+    vals_a = [n_r1_only, n_r2_only, n_both]
+    colors_a = ["#2471a3", "#1e8449", "#7d3c98"]
+    bars_a = ax1.bar(labels_a, vals_a, color=colors_a, edgecolor="#222222", linewidth=0.8, width=0.52)
+    for bar, val in zip(bars_a, vals_a):
+        ax1.text(bar.get_x() + bar.get_width() / 2, val + n_union * 0.012,
+                 f"{val:,}\n({val / n_union:.1%})", ha="center", va="bottom", fontsize=9.8)
+    ax1.set_ylim(0, max(vals_a) * 1.28)
+    ax1.set_ylabel("有效目标帧数（30 s / 帧）")
+    ax1.set_title(f"(a) 有效覆盖区构成（合计 {n_union:,} 帧）", fontsize=11, pad=8)
+    ax1.spines[["top", "right"]].set_visible(False)
+    ax1.yaxis.grid(True, linestyle=":", alpha=0.5)
+    ax1.set_axisbelow(True)
+
+    # (b) 单站覆盖 vs 双站互补并集覆盖
+    labels_b = ["R1 单站", "R2 单站", "双站并集"]
+    vals_b = [n_r1_tot, n_r2_tot, n_union]
+    colors_b = ["#5499c7", "#52be80", "#2c3e50"]
+    bars_b = ax2.bar(labels_b, vals_b, color=colors_b, edgecolor="#222222", linewidth=0.8, width=0.52)
+    for idx, (bar, val) in enumerate(zip(bars_b, vals_b)):
+        if idx < 2:
+            txt = f"{val:,}\n({val / n_union:.1%})"
+        else:
+            gain_r1 = (n_union - n_r1_tot) / n_r1_tot
+            gain_r2 = (n_union - n_r2_tot) / n_r2_tot
+            txt = f"{val:,}\n(较 R1 +{gain_r1:.1%} / 较 R2 +{gain_r2:.1%})"
+        ax2.text(bar.get_x() + bar.get_width() / 2, val + n_union * 0.015,
+                 txt, ha="center", va="bottom", fontsize=9.4)
+    ax2.set_ylim(0, n_union * 1.26)
+    ax2.set_ylabel("覆盖目标帧数（30 s / 帧）")
+    ax2.set_title("(b) 单站覆盖与双站并集覆盖对比", fontsize=11, pad=8)
+    ax2.spines[["top", "right"]].set_visible(False)
+    ax2.yaxis.grid(True, linestyle=":", alpha=0.5)
+    ax2.set_axisbelow(True)
+
+    fig.tight_layout(w_pad=2.4)
     OUT.mkdir(exist_ok=True)
-    fig.savefig(OUT / "fig2_3_density.png", dpi=200, facecolor="white")
+    fig.savefig(OUT / "fig2_3_density.png", dpi=220, facecolor="white")
     plt.close(fig)
-    print("coverage counts:", dict(zip(labels, values)), "total:", total)
+    print(f"effective union={n_union} (R1_only={n_r1_only}, R2_only={n_r2_only}, both={n_both}), "
+          f"R1_tot={n_r1_tot}, R2_tot={n_r2_tot}, out_of_fov={n_out}, total={len(rows)}")
 
 
 if __name__ == "__main__":
