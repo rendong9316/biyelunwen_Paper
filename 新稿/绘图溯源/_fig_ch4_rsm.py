@@ -293,11 +293,11 @@ def fig4_4_tracking_demo():
     ax.plot(t, p_ema, '-',  color=C_RED,    lw=1.8, label='期望模态 $\\mu_{\\mathrm{EMA}}$')
     ax.plot(t, p_ctl, '--', color=C_BLUE,   lw=1.4, label='左转锚点 $\\mu_{\\mathrm{CT}+}$')
     ax.plot(t, p_ctr, '-.', color=C_GREEN,  lw=1.4, label='右转锚点 $\\mu_{\\mathrm{CT}-}$')
-    ax.set(xlabel='时间 / s', ylabel='模态后验概率', ylim=(-0.02, 1.06),
+    ax.set(xlabel='时间 / s', ylabel='模态后验概率', ylim=(-0.02, 1.16),
            title='（b）BA-IMM 模态概率演化（浅黄底为真实转弯段）')
     ax.grid(ls=':', color='0.85')
-    ax.legend(frameon=True, facecolor='white', edgecolor='0.85', framealpha=0.92,
-              fontsize=8.3, loc='center', bbox_to_anchor=(0.43, 0.50))
+    ax.legend(frameon=True, facecolor='white', edgecolor='0.85', framealpha=0.95,
+              fontsize=8.2, loc='upper right', ncol=2, borderaxespad=0.35)
 
     # (c) A1_T06677 真实 ADS-B 转弯航迹空间对比
     ax = axes[1, 0]
