@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1064" viewBox="0 0 1200 1064" role="img">
+<title>图 1-2 研究方法与技术路线</title>
+<desc>低精度、断续观测条件下的短波双照射源航迹关联与融合技术路线图</desc>
+<rect x="0" y="0" width="1200" height="1064" fill="#FFFFFF"/>
+<rect x="57" y="34" width="1086" height="58" rx="4" ry="4" fill="#244A7C"/>
+<text x="600.0" y="71" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="24" font-weight="700" fill="#FFFFFF" letter-spacing="0.4">核心问题：低精度、断续观测条件下的短波双照射源航迹关联与融合</text>
+<text x="57" y="126" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17" font-weight="700" fill="#244A7C" letter-spacing="0.8">研究模块</text>
+<line x1="57" y1="138" x2="225" y2="138" stroke="#C7D6E9" stroke-width="1"/>
+<line x1="57" y1="138" x2="83" y2="138" stroke="#5279A8" stroke-width="2.4"/>
+<text x="253" y="126" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17" font-weight="700" fill="#244A7C" letter-spacing="0.8">核心处理链路与关键方法</text>
+<line x1="253" y1="138" x2="763" y2="138" stroke="#C7D6E9" stroke-width="1"/>
+<line x1="253" y1="138" x2="279" y2="138" stroke="#5279A8" stroke-width="2.4"/>
+<text x="791" y="126" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17" font-weight="700" fill="#244A7C" letter-spacing="0.8">机理分析与实验验证</text>
+<line x1="791" y1="138" x2="1143" y2="138" stroke="#C7D6E9" stroke-width="1"/>
+<line x1="791" y1="138" x2="817" y2="138" stroke="#5279A8" stroke-width="2.4"/>
+<rect x="57" y="152" width="168" height="118" rx="4" ry="4" fill="#EAF0FA" stroke="#C7D6E9" stroke-width="1"/>
+<rect x="57" y="170" width="3" height="82" fill="#5279A8" rx="1.5"/>
+<text x="83" y="204.0" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" font-weight="700" fill="#5279A8" letter-spacing="1.6">第二章</text>
+<text x="83" y="233.0" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="20.5" font-weight="700" fill="#244A7C" letter-spacing="0.5">建模与场景</text>
+<rect x="253" y="152" width="510" height="118" rx="4" ry="4" fill="#FFFFFF" stroke="#244A7C" stroke-width="1.2"/>
+<rect x="275" y="184.9" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="191.4" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">天波双基地量测与目标运动建模</tspan></text>
+<rect x="275" y="211.9" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="218.4" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="700" fill="#244A7C">等效虚高双基地测量模型</tspan></text>
+<rect x="275" y="238.9" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="245.4" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">近共视与覆盖互补布设</tspan></text>
+<rect x="791" y="152" width="352" height="118" rx="4" ry="4" fill="#F3F5F8" stroke="#DFE4EB" stroke-width="1"/>
+<circle cx="815" cy="187.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="192.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">ADS-B 真实航迹真值驱动</text>
+<circle cx="815" cy="212.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="217.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">按时段分离标校集与评估集</text>
+<circle cx="815" cy="237.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="242.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">场景构建与仿真验证</text>
+<line x1="508.0" y1="276" x2="508.0" y2="289" stroke="#8A9AAF" stroke-width="1.4"/>
+<polygon points="503.0,289 513.0,289 508.0,295" fill="#8A9AAF"/>
+<rect x="57" y="300" width="168" height="118" rx="4" ry="4" fill="#EAF0FA" stroke="#C7D6E9" stroke-width="1"/>
+<rect x="57" y="318" width="3" height="82" fill="#5279A8" rx="1.5"/>
+<text x="83" y="352.0" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" font-weight="700" fill="#5279A8" letter-spacing="1.6">第三章</text>
+<text x="83" y="381.0" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="20.5" font-weight="700" fill="#244A7C" letter-spacing="0.5">时空配准</text>
+<rect x="253" y="300" width="510" height="118" rx="4" ry="4" fill="#FFFFFF" stroke="#244A7C" stroke-width="1.2"/>
+<rect x="275" y="332.9" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="339.4" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">三参数联合时空配准与位置反演</tspan></text>
+<rect x="275" y="359.9" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="366.4" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">虚高、同步距离与方位偏置联合估计</tspan></text>
+<rect x="275" y="386.9" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="393.4" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="700" fill="#244A7C">加权最大似然估计</tspan></text>
+<rect x="791" y="300" width="352" height="118" rx="4" ry="4" fill="#F3F5F8" stroke="#DFE4EB" stroke-width="1"/>
+<circle cx="815" cy="335.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="340.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">参数可辨识性分析</text>
+<circle cx="815" cy="360.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="365.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">Fisher 信息与 Cramér–Rao 下界</text>
+<circle cx="815" cy="385.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="390.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">配准精度与基线方法对照</text>
+<line x1="508.0" y1="424" x2="508.0" y2="437" stroke="#8A9AAF" stroke-width="1.4"/>
+<polygon points="503.0,437 513.0,437 508.0,443" fill="#8A9AAF"/>
+<rect x="57" y="448" width="168" height="140" rx="4" ry="4" fill="#EAF0FA" stroke="#C7D6E9" stroke-width="1"/>
+<rect x="57" y="466" width="3" height="104" fill="#5279A8" rx="1.5"/>
+<text x="83" y="511.0" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" font-weight="700" fill="#5279A8" letter-spacing="1.6">第四章</text>
+<text x="83" y="540.0" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="20.5" font-weight="700" fill="#244A7C" letter-spacing="0.5">单站滤波</text>
+<rect x="253" y="448" width="510" height="140" rx="4" ry="4" fill="#FFFFFF" stroke="#244A7C" stroke-width="1.2"/>
+<rect x="275" y="478.4" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="484.9" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">断续观测下双链路独立 </tspan><tspan font-weight="700" fill="#244A7C">BA-IMM</tspan><tspan font-weight="400" fill="#303846"> 滤波</tspan></text>
+<rect x="275" y="505.4" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="511.9" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">基于 ADS-B 统计先验的转弯率模型锚点</tspan></text>
+<rect x="275" y="532.4" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="538.9" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">连续时间生成元模态转移</tspan></text>
+<rect x="275" y="559.4" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="565.9" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">置信收缩 </tspan><tspan font-weight="700" fill="#244A7C">EMA</tspan><tspan font-weight="400" fill="#303846"> 与有界标量预测协方差膨胀</tspan></text>
+<rect x="791" y="448" width="352" height="140" rx="4" ry="4" fill="#F3F5F8" stroke="#DFE4EB" stroke-width="1"/>
+<circle cx="815" cy="494.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="499.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">多场景算法对比</text>
+<circle cx="815" cy="519.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="524.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">关键模块消融实验</text>
+<circle cx="815" cy="544.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="549.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">单站定位精度与协方差一致性评估</text>
+<line x1="508.0" y1="594" x2="508.0" y2="607" stroke="#8A9AAF" stroke-width="1.4"/>
+<polygon points="503.0,607 513.0,607 508.0,613" fill="#8A9AAF"/>
+<rect x="57" y="618" width="168" height="166" rx="4" ry="4" fill="#EAF0FA" stroke="#C7D6E9" stroke-width="1"/>
+<rect x="57" y="636" width="3" height="130" fill="#5279A8" rx="1.5"/>
+<text x="83" y="694.0" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" font-weight="700" fill="#5279A8" letter-spacing="1.6">第五章</text>
+<text x="83" y="723.0" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="20.5" font-weight="700" fill="#244A7C" letter-spacing="0.5">跨源配对</text>
+<rect x="253" y="618" width="510" height="166" rx="4" ry="4" fill="#FFFFFF" stroke="#244A7C" stroke-width="1.2"/>
+<rect x="275" y="647.9" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="654.4" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">四维联合似然全局在线配对方法（</tspan><tspan font-weight="700" fill="#244A7C">JLGA</tspan><tspan font-weight="400" fill="#303846">）</tspan></text>
+<rect x="275" y="674.9" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="681.4" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">位置与速度四维联合似然</tspan></text>
+<rect x="275" y="701.9" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="708.4" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">带遗忘因子的跨帧证据累积</tspan></text>
+<rect x="275" y="728.9" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="735.4" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">二分图全局一对一指派</tspan></text>
+<rect x="275" y="755.9" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="762.4" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">次优排除裕度与竞争判决</tspan></text>
+<rect x="791" y="618" width="352" height="166" rx="4" ry="4" fill="#F3F5F8" stroke="#DFE4EB" stroke-width="1"/>
+<circle cx="815" cy="677.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="682.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">多场景对照与消融实验</text>
+<circle cx="815" cy="702.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="707.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">关联误配与查准率、查全率评估</text>
+<circle cx="815" cy="727.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="732.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">加权关联代价与确认延迟分析</text>
+<line x1="508.0" y1="790" x2="508.0" y2="803" stroke="#8A9AAF" stroke-width="1.4"/>
+<polygon points="503.0,803 513.0,803 508.0,809" fill="#8A9AAF"/>
+<rect x="57" y="814" width="168" height="118" rx="4" ry="4" fill="#EAF0FA" stroke="#C7D6E9" stroke-width="1"/>
+<rect x="57" y="832" width="3" height="82" fill="#5279A8" rx="1.5"/>
+<text x="83" y="866.0" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" font-weight="700" fill="#5279A8" letter-spacing="1.6">第六章</text>
+<text x="83" y="895.0" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="20.5" font-weight="700" fill="#244A7C" letter-spacing="0.5">融合与延续</text>
+<rect x="253" y="814" width="510" height="118" rx="4" ry="4" fill="#FFFFFF" stroke="#244A7C" stroke-width="1.2"/>
+<rect x="275" y="846.9" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="853.4" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">相关误差状态融合与覆盖互补航迹延续</tspan></text>
+<rect x="275" y="873.9" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="880.4" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">共视段 </tspan><tspan font-weight="700" fill="#244A7C">SCC</tspan><tspan font-weight="400" fill="#303846"> 信息矩阵加权</tspan></text>
+<rect x="275" y="900.9" width="5" height="5" fill="#5279A8"/>
+<text x="291" y="907.4" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19.5" letter-spacing="0.2"><tspan font-weight="400" fill="#303846">单源接力与航迹管理</tspan></text>
+<rect x="791" y="814" width="352" height="118" rx="4" ry="4" fill="#F3F5F8" stroke="#DFE4EB" stroke-width="1"/>
+<circle cx="815" cy="849.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="854.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">不同融合方法的精度收益对比</text>
+<circle cx="815" cy="874.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="879.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">站间误差相关性分析</text>
+<circle cx="815" cy="899.7" r="2.4" fill="#8A9AAF"/>
+<text x="827" y="904.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">持续跟踪能力与覆盖实现率评估</text>
+<rect x="57" y="972" width="1086" height="56" rx="4" ry="4" fill="#EAF0FA" stroke="#244A7C" stroke-width="1.4"/>
+<text x="600.0" y="1007" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="20" letter-spacing="0.3"><tspan font-weight="700" fill="#244A7C">研究结论与适用边界：</tspan><tspan fill="#303846">厘清共视精度增益与覆盖互补航迹延长的作用条件与工程边界</tspan></text>
+</svg>

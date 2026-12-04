@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""第1章研究内容与总体技术路线框图（黑白矢量规范风格）。
+"""第1章研究内容与总体技术路线框图（黑白矢量规范风格，2026-12-04 起为历史版本）。
 
-复现：在格式排版目录执行 python 新稿/绘图溯源/_fig_ch1_new.py。
+现行图 1-2 由 `_fig_ch1_route.py` 绘制；本脚本仅作旧版追溯，输出至 Pictures/历史/。
+复现：在格式排版目录执行 python 新稿/绘图溯源/历史脚本/_fig_ch1_new.py。
 原理图由 _extract_ch1_assets.py 从用户材料逐字节提取。
 """
 from pathlib import Path
@@ -21,8 +22,8 @@ INK = "#000000"
 PAPER = "#FFFFFF"
 LINE_SPACING = 1.28
 DPI = 250
-BASE = Path(__file__).resolve().parents[2]
-OUT = BASE / "新稿" / "Pictures"
+BASE = Path(__file__).resolve().parents[3]
+OUT = BASE / "新稿" / "Pictures" / "历史"
 
 available = {font.name for font in fm.fontManager.ttflist}
 for required in (FONT_WEST, FONT_CN):
@@ -178,5 +179,5 @@ def tech_route():
 
 
 if __name__ == "__main__":
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     tech_route()
