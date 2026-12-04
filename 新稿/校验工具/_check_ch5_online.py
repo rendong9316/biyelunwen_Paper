@@ -55,7 +55,7 @@ def main():
         assert forbid not in ch5, f'第五章存在禁用词或跨章剧透：{forbid}'
 
     assert all((BASE / 'Pictures' / name).is_file() for name in
-               ['fig5_1_mewf_framework.png', 'fig5_2_method_compare.png', 'fig5_3_decompose.png'])
+               ['fig5_1_jlga_flow.png', 'fig5_2_method_compare.png', 'fig5_3_decompose.png'])
     print('PASS：第五章四场景多算法对比、模块消融、确认模型及正文表述全部一致。')
 
 

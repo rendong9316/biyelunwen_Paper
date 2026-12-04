@@ -51,67 +51,6 @@ def save_fig(fig, name):
     print('saved', p.name)
 
 
-def fig4_1_architecture():
-    """图 4-1：RSM-IMM 两层统一架构黑白矢量原理图（严格遵循白底黑线宋体风格）。"""
-    fig, ax = plt.subplots(figsize=(11.0, 6.0))
-    ax.set(xlim=(0, 12.6), ylim=(0, 7.0))
-    ax.axis('off')
-
-    # 两层虚线大框（中间留出充足白空放反馈与量测输入标注）
-    ax.add_patch(Rectangle((0.25, 4.15), 12.1, 2.55, facecolor='none',
-                           edgecolor='black', lw=1.0, ls='--'))
-    ax.text(0.42, 6.53, '先验标定与期望模态交互层', fontsize=10.8, va='top')
-
-    ax.add_patch(Rectangle((0.25, 0.30), 12.1, 2.55, facecolor='none',
-                           edgecolor='black', lw=1.0, ls='--'))
-    ax.text(0.42, 2.68, '有界协方差自适应推断层', fontsize=10.8, va='top')
-
-    boxes = [
-        # Layer 1
-        (0.50, 4.45, 2.55, 1.45, 'ADS-B 统计先验\n5 锚点转弯率网格\n异质过程噪声 $q_6$'),
-        (3.60, 4.45, 2.55, 1.45, '连续时间转移矩阵\n$\\boldsymbol{\\Pi}_6=\\exp(\\boldsymbol{G}_6\\Delta t)$\n漏检帧自然按步累乘'),
-        (6.70, 4.45, 2.65, 1.45, '置信收缩期望模态(EMA)\n5 固定锚点 + 1 动态模态\n$\\hat{\\omega}_{\\mathrm{EMA},k}$ 连续逼近'),
-        (9.90, 4.45, 2.15, 1.45, 'IMM 条件混合\n$c_j,\\ \\mu_{i|j}$\n$(\\hat{\\boldsymbol{X}}_{0j},\\boldsymbol{P}_{0j})$'),
-        # Layer 2
-        (9.75, 0.65, 2.30, 1.45, '6 路并行 UKF 预测\n完整预测协方差\nSigma 点重采样'),
-        (6.65, 0.65, 2.55, 1.45, '有界标量协方差膨胀\n基于后验二阶残差 $\\boldsymbol{A}_k$\n$s_k\\in[1,s_{\\max}]$ (2 步迭代)'),
-        (3.55, 0.65, 2.55, 1.45, '标准高斯模态似然\n更新后验概率 $\\mu_k^{(j)}$\n漏检帧维持先验 $c_j$'),
-        (0.50, 0.65, 2.50, 1.45, '完整高斯混合输出\n状态 $\\hat{\\boldsymbol{X}}_k$ 与协方差 $\\boldsymbol{P}_k$\n(送至第 5/6 章关联融合)'),
-    ]
-    for x, y, w, h, txt in boxes:
-        ax.add_patch(Rectangle((x, y), w, h, facecolor='white', edgecolor='black', lw=1.15))
-        ax.text(x + w/2, y + h/2, txt, ha='center', va='center', fontsize=9.5)
-
-    arrows = [
-        ((3.05, 5.175), (3.60, 5.175)),
-        ((6.15, 5.175), (6.70, 5.175)),
-        ((9.35, 5.175), (9.90, 5.175)),
-        ((10.95, 4.45), (10.95, 2.10)),
-        ((9.75, 1.375), (9.20, 1.375)),
-        ((6.65, 1.375), (6.10, 1.375)),
-        ((3.55, 1.375), (3.00, 1.375)),
-    ]
-    for s, e in arrows:
-        ax.annotate('', xy=e, xytext=s,
-                    arrowprops={'arrowstyle': '->', 'color': 'black', 'lw': 1.25})
-
-    # 中间洁净留白通道：左侧折线反馈（零交叉），右侧量测输入
-    ax.plot([2.55, 2.55, 4.85], [2.10, 3.55, 3.55], color='black', lw=1.05, ls=':')
-    ax.annotate('', xy=(4.85, 4.45), xytext=(4.85, 3.55),
-                arrowprops={'arrowstyle': '->', 'color': 'black', 'lw': 1.05, 'ls': ':'})
-    ax.text(3.70, 3.55, '后验模态概率 $\\mu_k^{(j)}$ 反馈',
-            fontsize=9.3, ha='center', va='center',
-            bbox={'facecolor': 'white', 'edgecolor': 'none', 'pad': 2.5})
-
-    ax.annotate('', xy=(7.92, 2.10), xytext=(7.92, 3.20),
-                arrowprops={'arrowstyle': '->', 'color': 'black', 'lw': 1.15})
-    ax.text(7.92, 3.58, '配准后量测 $\\boldsymbol{Z}_k=[R_g,\\phi_{\\mathrm{az}},v_d]^{\\mathrm{T}}$\n（漏检帧跳过更新直接纯预测）',
-            fontsize=9.3, ha='center', va='center',
-            bbox={'facecolor': 'white', 'edgecolor': 'none', 'pad': 2})
-
-    save_fig(fig, 'fig4_1_imm_structure.png')
-
-
 def fig4_2_adsb_prior():
     """图 4-1：实测 ADS-B 巡航转弯率分布与连续时间生成元多步转移演化（100% 实时计算，无硬编码）。"""
     from scipy.linalg import expm
@@ -404,7 +343,6 @@ def fig4_5_dual_synergy():
 
 
 def main():
-    fig4_1_architecture()
     fig4_2_adsb_prior()
     fig4_3_sota_ablation()
     fig4_4_tracking_demo()

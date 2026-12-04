@@ -11,7 +11,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import json
-from matplotlib.patches import FancyBboxPatch
 from review_ch6_validation import RUNS, vectors
 
 
@@ -52,39 +51,6 @@ def fig6_1():
     ax.legend(frameon=False, fontsize=8.5, loc="upper left")
     fig.tight_layout()
     fig.savefig(OUT / "fig6_1_gain_region.png", dpi=220)
-    plt.close(fig)
-
-
-def _box(ax, xy, wh, text, fs=9.2):
-    x, y = xy
-    w, h = wh
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="square,pad=0.02",
-                                facecolor="white", edgecolor="black", linewidth=1.2))
-    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs)
-
-
-def fig6_2():
-    """白底黑框呈现模型集与融合表现之间的待检验传导关系。"""
-    fig, ax = plt.subplots(figsize=(10.2, 3.6))
-    ax.set_xlim(0, 12)
-    ax.set_ylim(0, 4.2)
-    ax.axis("off")
-    _box(ax, (0.2, 1.45), (2.25, 1.25), "ADS-B轨迹\n运动与转弯特征")
-    _box(ax, (3.15, 1.45), (2.4, 1.25), "单站滤波架构与模型集\n（宽网格IMM vs BA-IMM）")
-    _box(ax, (6.25, 2.55), (2.35, 1.10), "单站误差与\n位置协方差诊断")
-    _box(ax, (6.25, 0.65), (2.35, 1.10), "两站误差相关性\n中心化与非中心化指标")
-    _box(ax, (9.4, 1.45), (2.35, 1.25), "在线状态融合\n精度与负增益频次")
-    arrows = [((2.48, 2.08), (3.12, 2.08)), ((5.58, 2.15), (6.22, 3.02)),
-              ((5.58, 1.95), (6.22, 1.22)), ((8.63, 3.02), (9.37, 2.40)),
-              ((8.63, 1.20), (9.37, 1.75))]
-    for start, end in arrows:
-        ax.annotate("", xy=end, xytext=start,
-                    arrowprops={"arrowstyle": "->", "color": "black", "lw": 1.1})
-    ax.text(6, 0.12,
-            "实验检验：在同一在线链路和配对随机种子下对比前端滤波配置，分别观测误差诊断与融合结果",
-            ha="center", fontsize=9)
-    fig.tight_layout()
-    fig.savefig(OUT / "fig6_2_mechanism.png", dpi=220, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -237,9 +203,8 @@ def fig6_6():
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     fig6_1()
-    fig6_2()
     fig6_3()
     fig6_4()
     fig6_5()
     fig6_6()
-    print("已生成第六章六幅图：理论、框图、种子配对、覆盖实现率及两个在线地图示例。")
+    print("已生成第六章五幅图：理论、种子配对、覆盖实现率及两个在线地图示例；图6-2 框架图由 _fig_frameworks.py 绘制。")

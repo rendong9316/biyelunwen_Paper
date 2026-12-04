@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""第5章在线跨照射源航迹配对：JLR-SPRT 流程图、四场景多算法对比与确认/消融分析。"""
+"""第5章在线跨照射源航迹配对：四场景多算法对比与确认/消融分析。
+
+图5-1 JLGA 在线配对流程图已改由 _fig_frameworks.py 绘制（fig_jlga）。
+"""
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -9,7 +12,6 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.font_manager as fm
-from matplotlib.patches import Rectangle, FancyArrowPatch
 
 FONT_WEST = 'Times New Roman'
 FONT_CN = 'SimSun'
@@ -32,103 +34,6 @@ plt.rcParams.update({
     'font.size': 9.8,
     'text.color': INK,
 })
-
-
-def _box(ax, x, y, w, h, text, dashed=False, size=9.4, lw=0.95):
-    ax.add_patch(Rectangle((x, y), w, h, facecolor=PAPER, edgecolor=INK,
-                           linewidth=lw, linestyle='--' if dashed else '-'))
-    t = ax.text(x + w / 2, y + h / 2, text, ha='center', va='center',
-                fontsize=size, color=INK, linespacing=1.28)
-    t._owner_box = (x, y, w, h)
-    return t
-
-
-def _edge(ax, pts, dashed=False, lw=0.9):
-    for a, b in zip(pts[:-2], pts[1:-1]):
-        ax.plot([a[0], b[0]], [a[1], b[1]], color=INK, linewidth=lw,
-                linestyle='--' if dashed else '-')
-    ax.add_patch(FancyArrowPatch(pts[-2], pts[-1], arrowstyle='-|>',
-                                 mutation_scale=11.0, linewidth=lw, color=INK,
-                                 linestyle='--' if dashed else '-'))
-
-
-def _check_and_save_diagram(fig, path):
-    fig.canvas.draw()
-    renderer = fig.canvas.get_renderer()
-    page = fig.bbox
-    for t in fig.axes[0].texts:
-        bb = t.get_window_extent(renderer)
-        if not (page.x0 <= bb.x0 <= bb.x1 <= page.x1 and
-                page.y0 <= bb.y0 <= bb.y1 <= page.y1):
-            raise RuntimeError(f'文字超出画布：{t.get_text()}')
-        if hasattr(t, '_owner_box'):
-            x, y, w, h = t._owner_box
-            l, b = fig.axes[0].transData.transform((x, y))
-            r, u = fig.axes[0].transData.transform((x + w, y + h))
-            if not (l + 2 <= bb.x0 and bb.x1 <= r - 2 and
-                    b + 2 <= bb.y0 and bb.y1 <= u - 2):
-                raise RuntimeError(f'文字超出框内留白：{t.get_text()}')
-    fig.savefig(path, dpi=DPI, facecolor=PAPER)
-    plt.close(fig)
-
-
-def fig5_1():
-    """图 5-1：JLR-SPRT 在线跨照射源航迹配对与系统航迹管理流程（白底黑框）。"""
-    w_in, h_in = 10.4, 5.2
-    fig, ax = plt.subplots(figsize=(w_in, h_in))
-    ax.set_xlim(0, 12.0)
-    ax.set_ylim(0, h_in * 12.0 / w_in)  # 0 .. 6.0
-    ax.axis('off')
-    fig.subplots_adjust(left=0.02, right=0.98, bottom=0.02, top=0.98)
-
-    ax.text(6.0, 5.65, '四维联合似然全局在线配对（JLGA）流程',
-            ha='center', va='center', fontsize=11.5, color=INK)
-
-    # 上行主处理链（5 步）
-    y_top, h_top = 3.65, 1.38
-    _box(ax, 0.25, y_top, 1.95, h_top,
-         '双站自由局部航迹\nBA-IMM 四维状态\n与各向异性协方差', size=9.0)
-    _box(ax, 2.55, y_top, 2.15, h_top,
-         '速度正则化 4D 检验\n保留位置椭圆特征\n计算尺度不变似然比', size=9.0)
-    _box(ax, 5.05, y_top, 2.00, h_top,
-         '折扣截断证据累积\n指数遗忘与下截断\n抑制微弱漂移累误', size=9.0)
-    _box(ax, 7.40, y_top, 2.05, h_top,
-         '全局二分图最优指派\n正证据子图 1 对 1\n最大化总累积得分', size=9.0)
-    _box(ax, 9.80, y_top, 1.95, h_top,
-         '次优排除裕度判决\n无竞争用基础门限\n有竞争切紧缩门限', size=9.0)
-
-    yc = y_top + h_top / 2
-    _edge(ax, [(2.22, yc), (2.53, yc)])
-    _edge(ax, [(4.72, yc), (5.03, yc)])
-    _edge(ax, [(7.07, yc), (7.38, yc)])
-    _edge(ax, [(9.47, yc), (9.78, yc)])
-
-    # 下行两条分支：确认接入/统一合并 vs 暂缓确认
-    y_bot, h_bot = 1.40, 1.25
-    _box(ax, 8.75, y_bot, 3.00, h_bot,
-         '通过序贯确认（裕度达标）\n接入第二站源或统一合并\n互补单源系统航迹 → 第6章融合', size=8.9)
-    _box(ax, 4.70, y_bot, 3.30, h_bot,
-         '未达确认门限（维持暂态）\n保持单源系统航迹稳定输出\n保留累积似然留待下一帧递推', dashed=True, size=8.9)
-    _box(ax, 0.25, y_bot, 3.70, h_bot,
-         '已绑定双源航迹管理\n排除出自由指派集合避免抢占\n连续失联超限后释放源绑定', dashed=True, size=8.9)
-
-    # 箭头连接
-    _edge(ax, [(10.78, y_top - 0.02), (10.78, y_bot + h_bot + 0.02)])
-    ax.text(11.18, 3.16, '达标', ha='center', va='center', fontsize=8.8)
-
-    _edge(ax, [(10.20, y_top - 0.02), (10.20, 3.12), (6.35, 3.12), (6.35, y_bot + h_bot + 0.02)], dashed=True)
-    ax.text(8.35, 3.30, '未达标', ha='center', va='center', fontsize=8.8)
-
-    _edge(ax, [(4.70, y_bot + h_bot / 2), (4.32, y_bot + h_bot / 2), (4.32, 3.12), (6.05, 3.12), (6.05, y_top - 0.02)], dashed=True)
-    # 确认输出 -> 绕行底部进入已绑定管理框（不穿越中间框）
-    _edge(ax, [(10.25, y_bot - 0.02), (10.25, 1.02), (2.10, 1.02), (2.10, y_bot - 0.02)], dashed=True)
-    # 已绑定管理框 -> 反馈至首框（过滤自由航迹）
-    _edge(ax, [(1.22, y_bot + h_bot + 0.02), (1.22, y_top - 0.02)], dashed=True)
-    ax.text(6.0, 0.52, '注：逐帧在线递推，仅使用当前及历史局部状态与协方差；传统双门限／序贯／多证据加权在同一系统框架内作对照。',
-            ha='center', va='center', fontsize=8.8)
-
-    _check_and_save_diagram(fig, OUT / 'fig5_1_mewf_framework.png')
-    print('Generated fig5_1_mewf_framework.png')
 
 
 def fig5_2():
@@ -301,7 +206,6 @@ def fig5_3():
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    fig5_1()
     if (DATA / 'ch5_multiscene_mc.csv').is_file():
         fig5_2()
     fig5_3()

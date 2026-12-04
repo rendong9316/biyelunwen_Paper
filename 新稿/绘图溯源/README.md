@@ -6,6 +6,7 @@
 | ---- | ---- |
 | 提取原理图并校验来源哈希 | `python 新稿/绘图溯源/_extract_ch1_assets.py` |
 | 绘制绪论的研究方法与技术路线（深蓝学术配色） | `python 新稿/绘图溯源/_fig_ch1_route.py`；同步输出 `矢量源/fig1_2_tech_route.svg`、`.pdf` 与 `Pictures/fig1_2_tech_route.png` |
+| 绘制图 4-1 BA-IMM 结构、图 5-1 JLGA 流程、图 6-2 实验研究框架（三图统一深蓝学术配色） | `python 新稿/绘图溯源/_fig_frameworks.py`；同步输出 `矢量源/` 下同名 `.svg`、`.pdf` 与 `Pictures/` 下 600 dpi PNG；脚本自带文字适配自检，文字超出所属框或缺字即报错 |
 | 检索旧版黑白技术路线（仅追溯） | `python 新稿/绘图溯源/历史脚本/_fig_ch1_new.py`，输出至 `Pictures/历史/` |
 | 第2章布设、传播模型与航迹分布 | `python 新稿/绘图溯源/_fig_ch2_new.py` |
 | 第2章覆盖状态统计图 | `python 新稿/绘图溯源/_fig_scene_and_registration.py` |
