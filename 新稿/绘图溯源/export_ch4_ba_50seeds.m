@@ -1,10 +1,13 @@
-function export_ch4_ba_50seeds(seed_start, seed_end)
+function export_ch4_ba_50seeds(seed_start, seed_end, demo_seed)
 %EXPORT_CH4_BA_50SEEDS 第 4 章最终定型 BA-IMM 与纯净 4 步消融 50 种子正式导出
 %   与现有 ch4_single_mc.csv 中的 8 个文献/基线方法共享完全相同的随机流
 %   rng(52000 + seed * 31 + si * 7 + (st - 1) * 10000, 'twister')。
 
     if nargin < 1, seed_start = 1; seed_end = 50; end
     if nargin == 1, seed_end = seed_start; seed_start = 1; end
+    if nargin < 3 || isempty(demo_seed), demo_seed = 1; end
+    demo_suffix = '';
+    if demo_seed ~= 1, demo_suffix = sprintf('_s%02d', demo_seed); end
     seeds = seed_start:seed_end;
     nseed = numel(seeds);
     t_all = tic;
@@ -155,9 +158,9 @@ function export_ch4_ba_50seeds(seed_start, seed_end)
                     s_out_frac(s_row)  = mean(isfinite(pe));
                 end
 
-                % 更新演示轨迹中的 BA_IMM 列（seed=1, R1, S2_cruise_S 和 A1_T06677）
-                if seed == 1 && st == 1 && (strcmp(scenes{si}, 'S2_cruise_S') || strcmp(scenes{si}, 'A1_T06677'))
-                    demo_path = fullfile(out_dir, sprintf('demo_%s_R1.csv', scenes{si}));
+                % 更新演示轨迹中的 BA_IMM 列（seed=demo_seed, R1, S2_cruise_S 和 A1_T06677）
+                if seed == demo_seed && st == 1 && (strcmp(scenes{si}, 'S2_cruise_S') || strcmp(scenes{si}, 'A1_T06677'))
+                    demo_path = fullfile(out_dir, sprintf('demo_%s_R1%s.csv', scenes{si}, demo_suffix));
                     if isfile(demo_path)
                         Td = readtable(demo_path);
                         rba = res_st{4};

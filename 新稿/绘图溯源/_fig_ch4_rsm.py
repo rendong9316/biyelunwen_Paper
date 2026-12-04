@@ -250,8 +250,8 @@ def fig4_3_sota_ablation():
 
 def fig4_4_tracking_demo():
     """图 4-4：受控多转弯 S2 与真实 ADS-B T06677 的空间跟踪、误差时序与模态概率演化。"""
-    d_s2 = pd.read_csv(DATA / 'demo_S2_cruise_S_R1.csv')
-    d_a1 = pd.read_csv(DATA / 'demo_A1_T06677_R1.csv')
+    d_s2 = pd.read_csv(DATA / 'demo_S2_cruise_S_R1_s29.csv')
+    d_a1 = pd.read_csv(DATA / 'demo_A1_T06677_R1_s50.csv')
 
     fig, axes = plt.subplots(2, 2, figsize=(11.5, 8.0), layout='constrained')
 
@@ -267,11 +267,11 @@ def fig4_4_tracking_demo():
     cx, cy = to_xy(d_s2, 'cv')
     sx, sy = to_xy(d_s2, 'std')
     mx, my = to_xy(d_s2, 'rsm')
-    ax.scatter(zx, zy, s=16, facecolors='none', edgecolors=C_GRAY, alpha=0.65, lw=0.8, label='逐点定位')
-    ax.plot(rx, ry, color='black', lw=2.0, label='参考真值', zorder=4)
-    ax.plot(cx, cy, ':', color=C_ORANGE, lw=1.4, label='CV-UKF', zorder=3)
-    ax.plot(sx, sy, '--', color=C_BLUE, lw=1.4, label='Std-IMM', zorder=3)
-    ax.plot(mx, my, '-', color=C_RED, lw=1.8, label='BA-IMM', zorder=5)
+    ax.scatter(zx, zy, s=12, facecolors='none', edgecolors=C_GRAY, alpha=0.5, lw=0.7, label='逐点定位')
+    ax.plot(rx, ry, color='black', lw=2.4, label='参考真值', zorder=5)
+    ax.plot(cx, cy, ':', color=C_ORANGE, lw=1.0, alpha=0.85, label='CV-UKF', zorder=3)
+    ax.plot(sx, sy, '--', color=C_BLUE, lw=1.0, alpha=0.85, label='Std-IMM', zorder=3)
+    ax.plot(mx, my, '-o', color=C_RED, lw=1.2, ms=3.0, label='BA-IMM', zorder=6)
     ax.set(xlabel='相对起点东向距离 / km', ylabel='相对起点北向距离 / km',
            title='（a）受控多转弯轨迹（S2）空间跟踪对比')
     ax.set_aspect('equal', adjustable='datalim')
@@ -315,7 +315,7 @@ def fig4_4_tracking_demo():
     ax.plot(cx, cy, '--', color=C_BLUE, lw=1.4, label='CV-UKF', zorder=3)
     ax.plot(mx, my, '-', color=C_RED, lw=1.8, label='BA-IMM', zorder=5)
     ax.set(xlabel='相对起点东向距离 / km', ylabel='相对起点北向距离 / km',
-           title='（c）实测 ADS-B 转弯轨迹（T06677）空间跟踪对比')
+           title='（c）ADS-B 真实航迹转弯示例（T06677）空间跟踪对比')
     ax.set_aspect('equal', adjustable='datalim')
     ax.grid(ls=':', color='0.85')
     ax.legend(frameon=False, fontsize=8.5, loc='best')

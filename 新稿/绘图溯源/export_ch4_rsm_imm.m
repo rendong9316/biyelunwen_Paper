@@ -1,10 +1,13 @@
-function export_ch4_rsm_imm(seed_start, seed_end)
+function export_ch4_rsm_imm(seed_start, seed_end, demo_seed)
 %EXPORT_CH4_RSM_IMM 第 4 章 RSM-IMM 完整 SOTA 对比、消融及双站协同实验
 %   支持分块并行运行：export_ch4_rsm_imm(1, 17) / (18, 34) / (35, 50)
 %   单参数调用 export_ch4_rsm_imm(50) 等价于 export_ch4_rsm_imm(1, 50)。
 
     if nargin < 1, seed_start = 1; seed_end = 50; end
     if nargin == 1, seed_end = seed_start; seed_start = 1; end
+    if nargin < 3 || isempty(demo_seed), demo_seed = 1; end
+    demo_suffix = '';
+    if demo_seed ~= 1, demo_suffix = sprintf('_s%02d', demo_seed); end
     seeds = seed_start:seed_end;
     nseed = numel(seeds);
     t_start = tic;
@@ -193,9 +196,9 @@ function export_ch4_rsm_imm(seed_start, seed_end)
                     s_out_frac(s_row)  = mean(isfinite(pe));
                 end
 
-                % 保存代表性演示时序（seed=1, R1, S2_cruise_S 和 A1_T06677）
-                if seed == 1 && st == 1 && (strcmp(scenes{si}, 'S2_cruise_S') || strcmp(scenes{si}, 'A1_T06677'))
-                    save_demo_csv(out_dir, scenes{si}, tr, raw_ll, hit, res_st(1, :), method_names);
+                % 保存代表性演示时序（seed=demo_seed, R1, S2_cruise_S 和 A1_T06677）
+                if seed == demo_seed && st == 1 && (strcmp(scenes{si}, 'S2_cruise_S') || strcmp(scenes{si}, 'A1_T06677'))
+                    save_demo_csv(out_dir, scenes{si}, tr, raw_ll, hit, res_st(1, :), method_names, demo_suffix);
                 end
             end
 
@@ -438,7 +441,7 @@ function out = extract_metrics(snap, truth, hit)
         'nis', nis, 'nees', nees, 'pos_nees', pos_nees, 'mu', mu_mat);
 end
 
-function save_demo_csv(out_dir, sc_name, tr, raw_ll, hit, res_row, method_names)
+function save_demo_csv(out_dir, sc_name, tr, raw_ll, hit, res_row, method_names, suffix)
     idx_cv   = find(strcmp(method_names, 'CV_UKF'), 1);
     idx_orig = find(strcmp(method_names, 'Orig_IMM'), 1);
     idx_std  = find(strcmp(method_names, 'Std_IMM'), 1);
@@ -467,7 +470,7 @@ function save_demo_csv(out_dir, sc_name, tr, raw_ll, hit, res_row, method_names)
         'safe_err_km', ...
         'rsm_lon','rsm_lat','rsm_err_km', ...
         'mu_cv','mu_ema','mu_ctl_s','mu_ctl_f','mu_ctr_f','mu_ctr_s'});
-    writetable(T, fullfile(out_dir, sprintf('demo_%s_R1.csv', sc_name)));
+    writetable(T, fullfile(out_dir, sprintf('demo_%s_R1%s.csv', sc_name, suffix)));
 end
 
 function v = rms_fin(x)

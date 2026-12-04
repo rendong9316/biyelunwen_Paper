@@ -13,6 +13,7 @@
 | 第3章配准演示数据准备 | `python 新稿/绘图溯源/prepare_ch3_turn.py`；再以 MATLAB R2023a 运行 `export_ch3_registration.m` |
 | 第3章虚高失配对照图 | `python 新稿/绘图溯源/plot_e7.py` |
 | 第4章结构、地图与误差时序四图 | `python 新稿/绘图溯源/_fig_ch4_filtering.py` |
+| 图4-4 单次演示数据（可指定种子） | `matlab -batch "cd('新稿/绘图溯源'); export_ch4_rsm_imm(29,29,29); export_ch4_ba_50seeds(29,29,29)"`；第三个参数为演示种子，输出 `demo_*_R1_s29.csv` |
 | 第4章50种子单站对照 | MATLAB R2023a 调用 `export_ch4_filtering(50)`；详见 `数据/第四章/README.md` |
 | 第4章过程噪声敏感性与独立性能评价 | `python 新稿/绘图溯源/prepare_ch4_prototype.py`；MATLAB `check_ch4_process_noise`；同实现14档q扫参由 `refine_ch4_q.m` 与 `review_ch4_diagnostics.py --select` 完成；`evaluate_ch4_selected.m`运行新独立评价；正式图采用q=6及种子44001 |
 | 第5章三幅图 | `python 新稿/绘图溯源/_fig_ch5.py` |
