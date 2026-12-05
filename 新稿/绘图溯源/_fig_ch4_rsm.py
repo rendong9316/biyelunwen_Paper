@@ -114,15 +114,17 @@ def fig4_2_adsb_prior():
     ax.plot(dt_grid, p_cv, '-o', color=C_NAVY, lw=2.0, ms=6.0, label='CV 自保持概率 $\\Pi_{\\mathrm{CV}}(\\Delta t_k)$')
     ax.plot(dt_grid, p_cts, '-s', color=C_BLUE, lw=2.0, ms=5.8, label='缓转自保持概率 $\\Pi_{\\mathrm{CT_s}}(\\Delta t_k)$')
     ax.plot(dt_grid, p_ctf, '-^', color=C_RED, lw=2.0, ms=6.0, label='快转自保持概率 $\\Pi_{\\mathrm{CT_f}}(\\Delta t_k)$')
-    ax.axhline(Pi_30[2, 2], color=C_BLUE, ls=':', lw=1.3, alpha=0.75, label='固定一步转移（缓转常量基线）')
-    ax.axhline(Pi_30[3, 3], color=C_RED, ls=':', lw=1.3, alpha=0.75, label='固定一步转移（快转常量基线）')
+    for x_v, y_cv, y_s, y_f in zip(dt_grid, p_cv, p_cts, p_ctf):
+        ax.text(x_v, y_cv + 0.025, f'{y_cv:.2f}', ha='center', va='bottom', fontsize=8.2, color=C_NAVY)
+        ax.text(x_v, y_s + 0.025, f'{y_s:.2f}', ha='center', va='bottom', fontsize=8.2, color=C_BLUE)
+        ax.text(x_v, y_f + 0.025, f'{y_f:.2f}', ha='center', va='bottom', fontsize=8.2, color=C_RED)
     ax.set_xticks(dt_grid)
     ax.set_xticklabels(['30 s\n(无漏检)', '60 s\n(漏检1帧)', '90 s\n(漏检2帧)', '120 s\n(漏检3帧)'])
     ax.set(ylabel='模态自保持概率',
            title='（b）连续时间生成元 $\\exp(\\boldsymbol{G}_6\\Delta t_k)$ 的跨间隔演化',
-           ylim=(0.0, 1.02))
+           ylim=(0.0, 1.04))
     ax.grid(ls=':', color='0.85')
-    ax.legend(frameon=False, fontsize=8.0, loc='center right')
+    ax.legend(frameon=False, fontsize=8.4, loc='center right')
 
     save_fig(fig, 'fig4_2_adsb_prior.png')
 
