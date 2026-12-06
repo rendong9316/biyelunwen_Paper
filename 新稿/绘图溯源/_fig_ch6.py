@@ -60,8 +60,8 @@ def fig6_3():
     baseline = df[df.group == "wide"].set_index("seed")
     matched = df[df.group == "cruise"].set_index("seed")
     seeds = sorted(set(baseline.index) & set(matched.index))
-    if len(seeds) != 20:
-        raise ValueError(f"预期20个共同随机种子，实际为{len(seeds)}")
+    if len(seeds) != 50:
+        raise ValueError(f"预期50个共同随机种子，实际为{len(seeds)}")
     specs = [("gain_rmse", "RMSE增益（%）"),
              ("gain_median", "中位误差增益（%）"),
              ("gain_p90", "90分位误差增益（%）")]
@@ -91,7 +91,7 @@ def fig6_3():
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False,
                bbox_to_anchor=(0.5, -0.01), fontsize=8.5)
-    fig.suptitle("两组前端滤波配置在共同目标历元上的融合收益（20个配对随机种子）", y=1.02)
+    fig.suptitle(f"两组前端滤波配置在共同目标历元上的融合收益（{len(seeds)}个配对随机种子）", y=1.02)
     fig.tight_layout(rect=(0, 0.09, 1, 0.98))
     fig.savefig(OUT / "fig6_3_negative_gain.png", dpi=220, bbox_inches="tight")
     plt.close(fig)
@@ -119,7 +119,7 @@ def fig6_4():
     ax.invert_yaxis()
     ax.set_xlim(0.95, 1.85)
     ax.set_xlabel("帧数 / 较长单站几何覆盖帧数（统一分母）")
-    ax.set_title("同一覆盖时间窗内的系统有效输出与几何并集（每工况5种子）")
+    ax.set_title("同一覆盖时间窗内的系统有效输出与几何并集（每工况50种子）")
     ax.grid(axis="x", ls=":", color="0.86")
     ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(0,1.0), fontsize=8.5)
     fig.tight_layout()

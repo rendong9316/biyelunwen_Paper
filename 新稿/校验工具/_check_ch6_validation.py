@@ -23,7 +23,7 @@ def main():
         assert hashlib.sha256((DATA/rel).read_bytes()).hexdigest()==expected,rel
     protocol=json.loads((DATA/'validation_protocol.json').read_text(encoding='utf-8'))
     records=pd.read_csv(DATA/'model_common_epochs.csv')
-    assert len(records)==40
+    assert len(records)==100
     assert records.groupby('seed')['n'].nunique().eq(1).all()
     for seed in range(*[protocol['model_seeds'][0],protocol['model_seeds'][1]+1]):
         configs=[];tables=[]
@@ -43,7 +43,7 @@ def main():
         assert np.allclose(tables[0].loc[common,['truth_lon','truth_lat']],
                            tables[1].loc[common,['truth_lon','truth_lat']])
     coverage=pd.read_csv(DATA/'coverage_common_window.csv')
-    assert len(coverage)==20
+    assert len(coverage)==200
     assert np.allclose(coverage.geometry_union,
                        coverage.geometry_r1+coverage.geometry_r2-coverage.geometry_overlap)
     assert (coverage.system_longest<=coverage.geometry_union).all()
@@ -51,8 +51,8 @@ def main():
     assert np.allclose(coverage.geometric_normalized_system/coverage.geometry_ceiling_ratio,
                        coverage.union_realization)
     coverage_summary=pd.read_csv(DATA/'coverage_common_window.csv').groupby('case').union_realization.mean()
-    assert np.isclose(coverage_summary.min(),.939,atol=.003)
-    assert np.isclose(coverage_summary.max(),.959,atol=.003)
+    assert np.isclose(coverage_summary.min(),.937,atol=.003)
+    assert np.isclose(coverage_summary.max(),.945,atol=.003)
     systems=pd.read_csv(DATA/'system_segment_summary.csv')
     assert len(systems)==3 and systems.targets_with_local_output.eq(59).all()
     for seed in range(protocol['system_seeds'][0],protocol['system_seeds'][1]+1):
@@ -65,8 +65,8 @@ def main():
     assert paired.loc['system_rmse','cruise_negative']==0
     assert paired.loc['gain_median','cruise_negative']==0
     assert paired.loc['gain_p90','cruise_negative']==0
-    assert np.isclose(paired.loc['system_rmse','wide_mean'],13.134,atol=.02)
-    assert np.isclose(paired.loc['system_rmse','cruise_mean'],11.939,atol=.02)
+    assert np.isclose(paired.loc['system_rmse','wide_mean'],13.163,atol=.02)
+    assert np.isclose(paired.loc['system_rmse','cruise_mean'],12.028,atol=.02)
     # 解析边界确实使静态方差比等于1；k为标准差比。
     for k in [1.,1.4,2.,3.]:
         rho=(1+k*k)/(2*k**3)
@@ -78,7 +78,7 @@ def main():
     for path in re.findall(r'\]\((Pictures/fig6[^)]+)\)',ch6):
         assert (BASE/path).is_file(),path
         assert Path(path).name in (BASE/'图源清单.md').read_text(encoding='utf-8')
-    print('PASS：第六章哈希、R2023a/q=6/6-of-8、20种子共同历元、20次覆盖分母及理论边界一致。')
+    print('PASS：第六章哈希、R2023a/q=6/6-of-8、50种子共同历元、200次覆盖分母及理论边界一致。')
 
 
 if __name__=='__main__':
