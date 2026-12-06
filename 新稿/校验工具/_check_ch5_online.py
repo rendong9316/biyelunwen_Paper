@@ -13,12 +13,12 @@ def main():
     ab = pd.read_csv(DATA / 'ch5_ablation_mc.csv')
     sw = pd.read_csv(DATA / 'confirmation_sweep.csv')
 
-    # 1. 核验四场景样本量与 JLR-SPRT 核心指标
+    # 1. 核验四场景样本量与 JLGA 核心指标（统一 50 种子）
     expected_seeds = {
-        'S1_corridor': 5,
-        'S2_parallel': 10,
-        'S3_crossing': 10,
-        'S4_dense_adsb': 5,
+        'S1_corridor': 50,
+        'S2_parallel': 50,
+        'S3_crossing': 50,
+        'S4_dense_adsb': 50,
     }
     methods = ['nn', 'sequential', 'dualgate', 'mewf', 'jlr_sprt']
     for sc, n_seed in expected_seeds.items():
@@ -47,7 +47,7 @@ def main():
     # 4. 核验第五章正文关键表述与无跨章剧透
     paper = PAPER.read_text(encoding='utf-8')
     ch5 = paper.split('# 第5章', 1)[1].split('# 第6章', 1)[0]
-    for must in ['JLGA', '99.63', '100.00', '99.15', '11.40', '0.30', '0.10',
+    for must in ['JLGA', '99.86', '100.00', '98.73', '11.66', '0.14', '0.10',
                  '[@tbl:ch5_compare]', '[@tbl:ch5_ablation]', '[@fig:ch5_mewf]',
                  '[@fig:ch5_compare]', '[@fig:ch5_confirm]']:
         assert must in ch5, f'第五章缺少关键内容：{must}'
