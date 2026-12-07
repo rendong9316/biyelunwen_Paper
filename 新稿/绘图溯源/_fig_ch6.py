@@ -200,11 +200,129 @@ def fig6_6():
           'ADS-B航迹驱动的覆盖互补与在线融合示例')
 
 
+def fig6_2_fusion_compare():
+    """50种子近共视场景下四种分布式融合算法的精度、增益与协方差一致性对比。"""
+    df = pd.read_csv(DATA / "fusion_4way_compare_50seeds.csv")
+    methods = ["SCC", "BC", "CI", "FCI"]
+    colors = {
+        "SCC": "#276b91",
+        "BC": "#8c6d46",
+        "CI": "#ae563d",
+        "FCI": "#256d4c",
+    }
+    x_pos = np.arange(len(methods))
+
+    fig, axes = plt.subplots(1, 3, figsize=(11.4, 4.1))
+
+    # --- (a) 融合位置误差对比（RMSE / 中位数 / P90） ---
+    ax = axes[0]
+    metrics = [("f_rmse", "RMSE", "#276b91", ""),
+               ("f_median", "中位数", "#5b9bd5", "//"),
+               ("f_p90", "90分位数", "#a6c8e0", "..")]
+    width = 0.25
+    for idx, (col, label, color, hatch) in enumerate(metrics):
+        means = [df[df.fusion == m][col].mean() for m in methods]
+        stds = [df[df.fusion == m][col].std(ddof=1) for m in methods]
+        offset = (idx - 1) * width
+        bars = ax.bar(
+            x_pos + offset, means, width, yerr=stds,
+            color=color, edgecolor="black", linewidth=0.65,
+            hatch=hatch, capsize=2.2, error_kw={"lw": 0.8, "ecolor": "0.25"},
+            label=label, zorder=3,
+        )
+        for b, val, sd in zip(bars, means, stds):
+            if col == "f_rmse":
+                ax.text(
+                    b.get_x() + b.get_width() / 2, val + sd + 0.35,
+                    f"{val:.2f}", ha="center", va="bottom",
+                    fontsize=7.3, color="#1a4966", fontweight="bold",
+                    bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.8, "pad": 0.6},
+                    zorder=5,
+                )
+    r1_mean = df[df.fusion == "SCC"]["r1_rmse"].mean()
+    ax.axhline(r1_mean, color="#ae563d", ls="--", lw=1.0, zorder=2,
+               label=f"较优单站R1 RMSE ({r1_mean:.2f} km)")
+    ax.set_xticks(x_pos, methods)
+    ax.set_ylim(0, 29.5)
+    ax.set_ylabel("融合位置误差 / km")
+    ax.set_title("(a) 位置估计精度（均值 ± 标准差）", fontsize=9.8)
+    ax.grid(axis="y", ls=":", color="0.86", zorder=0)
+    ax.legend(frameon=False, fontsize=7.6, loc="upper left", ncol=2)
+
+    # --- (b) 50 种子 RMSE 融合增益分布 ---
+    ax = axes[1]
+    rng = np.random.default_rng(42)
+    gain_data = [df[df.fusion == m]["gain_rmse"].to_numpy(float) for m in methods]
+    bp = ax.boxplot(
+        gain_data, positions=x_pos, widths=0.46, patch_artist=True,
+        showfliers=False,
+        medianprops={"color": "black", "lw": 1.3},
+        whiskerprops={"color": "0.35", "lw": 0.9},
+        capprops={"color": "0.35", "lw": 0.9},
+        boxprops={"linewidth": 0.85, "edgecolor": "0.25"},
+        zorder=2,
+    )
+    for patch, m in zip(bp["boxes"], methods):
+        patch.set_facecolor(colors[m])
+        patch.set_alpha(0.28)
+    for i, (m, vals) in enumerate(zip(methods, gain_data)):
+        jitter = rng.uniform(-0.14, 0.14, size=len(vals))
+        ax.scatter(np.full(len(vals), i) + jitter, vals,
+                   s=12, color=colors[m], alpha=0.55, edgecolors="none", zorder=3)
+        ax.scatter([i], [vals.mean()], marker="D", s=34, color=colors[m],
+                   edgecolors="black", linewidths=0.7, zorder=4)
+        neg_cnt = int((vals < 0).sum())
+        ax.text(i, 34.0, f"均值 {vals.mean():+.2f}%\n负增益 {neg_cnt}/50",
+                ha="center", va="top", fontsize=7.4, color="0.15")
+    ax.axhline(0, color="black", ls="--", lw=0.9, zorder=1)
+    ax.set_xticks(x_pos, methods)
+    ax.set_ylim(-6.5, 35.5)
+    ax.set_ylabel("相对较优单站 RMSE 增益 / %")
+    ax.set_title("(b) 50 种子 RMSE 融合增益分布", fontsize=9.8)
+    ax.grid(axis="y", ls=":", color="0.86", zorder=0)
+
+    # --- (c) 协方差一致性（95% 置信椭圆覆盖率与 2D NEES） ---
+    ax = axes[2]
+    cov_means = [df[df.fusion == m]["cov95_f"].mean() for m in methods]
+    cov_stds = [df[df.fusion == m]["cov95_f"].std(ddof=1) for m in methods]
+    nees_labels = []
+    for m in methods:
+        nv = df[df.fusion == m]["nees_f"].mean()
+        nees_labels.append("NEES 失稳" if nv > 100 else f"NEES={nv:.2f}")
+    bars = ax.bar(
+        x_pos, cov_means, width=0.52, yerr=cov_stds,
+        color=[colors[m] for m in methods], alpha=0.78,
+        edgecolor="black", linewidth=0.75,
+        capsize=3.0, error_kw={"lw": 0.9, "ecolor": "0.25"},
+        zorder=3,
+    )
+    ax.axhline(95.0, color="black", ls="--", lw=1.0, zorder=4, label="名义95%理想线")
+    for b, mean_v, std_v, nlab in zip(bars, cov_means, cov_stds, nees_labels):
+        ax.text(
+            b.get_x() + b.get_width() / 2, mean_v + std_v + 0.85,
+            f"{mean_v:.1f}%\n({nlab})",
+            ha="center", va="bottom", fontsize=7.4, color="0.12",
+            bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.85, "pad": 0.8},
+            zorder=5,
+        )
+    ax.set_xticks(x_pos, methods)
+    ax.set_ylim(72, 107.5)
+    ax.set_ylabel("融合 95% 置信椭圆覆盖率 / %")
+    ax.set_title("(c) 协方差一致性与 2D NEES", fontsize=9.8)
+    ax.grid(axis="y", ls=":", color="0.86", zorder=0)
+    ax.legend(frameon=False, fontsize=7.8, loc="lower left")
+
+    fig.tight_layout(w_pad=1.6)
+    fig.savefig(OUT / "fig6_2_fusion_compare.png", dpi=240, bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     fig6_1()
+    fig6_2_fusion_compare()
     fig6_3()
     fig6_4()
     fig6_5()
     fig6_6()
-    print("已生成第六章五幅图：理论、种子配对、覆盖实现率及两个在线地图示例；图6-2 框架图由 _fig_frameworks.py 绘制。")
+    print("已生成第六章全部统计图（含四种融合算法对比图 fig6_2_fusion_compare.png）。")
