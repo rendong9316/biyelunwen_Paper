@@ -2,7 +2,7 @@
 """绘制第 1 章 1.3.2 节图 1-2「研究方法与技术路线」。
 
 设计口径：横向三列（研究模块 / 核心处理链路与关键方法 / 机理分析与实验验证）、
-纵向五阶段（第 2—6 章），顶部核心问题通栏、底部结论通栏。
+纵向五阶段（第 2—6 章），顶部核心问题通栏、底部研究目标与产出通栏。
 
 输出：
     Pictures/fig1_2_tech_route.png            论文正式插图（300 dpi，1892 x 1675）
@@ -210,13 +210,13 @@ def build_svg():
 
         y += h + GAP_ROW
 
-    # 底部结论
+    # 底部研究目标与产出
     a(f'<rect x="{HEADER_X}" y="{FOOTER_Y}" width="{HEADER_W}" height="{FOOTER_H}" '
       f'rx="4" ry="4" fill="{LIGHT}" stroke="{DEEP}" stroke-width="1.4"/>')
     a(f'<text x="{W/2}" y="{FOOTER_Y + 35}" text-anchor="middle" font-family="{FONT}" '
-      f'font-size="20" letter-spacing="0.3">'
-      f'<tspan font-weight="700" fill="{DEEP}">研究结论与适用边界：</tspan>'
-      f'<tspan fill="{TEXT}">厘清共视精度增益与覆盖互补航迹延长的作用条件与工程边界</tspan>'
+      f'font-size="19" letter-spacing="0.2">'
+      f'<tspan font-weight="700" fill="{DEEP}">研究目标与产出：</tspan>'
+      f'<tspan fill="{TEXT}">贯通建模—配准—滤波—关联—融合全链路，形成低精度断续观测下的双源航迹关联与融合方法体系</tspan>'
       f'</text>')
     a("</svg>")
     return "\n".join(out)

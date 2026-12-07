@@ -118,5 +118,5 @@
 <circle cx="815" cy="899.7" r="2.4" fill="#8A9AAF"/>
 <text x="827" y="904.7" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="17.5" fill="#303846" letter-spacing="0.2">持续跟踪能力与覆盖实现率评估</text>
 <rect x="57" y="972" width="1086" height="56" rx="4" ry="4" fill="#EAF0FA" stroke="#244A7C" stroke-width="1.4"/>
-<text x="600.0" y="1007" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="20" letter-spacing="0.3"><tspan font-weight="700" fill="#244A7C">研究结论与适用边界：</tspan><tspan fill="#303846">厘清共视精度增益与覆盖互补航迹延长的作用条件与工程边界</tspan></text>
+<text x="600.0" y="1007" text-anchor="middle" font-family="Arial, 'Microsoft YaHei', 'Source Han Sans SC', sans-serif" font-size="19" letter-spacing="0.2"><tspan font-weight="700" fill="#244A7C">研究目标与产出：</tspan><tspan fill="#303846">贯通建模—配准—滤波—关联—融合全链路，形成低精度断续观测下的双源航迹关联与融合方法体系</tspan></text>
 </svg>
