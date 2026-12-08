@@ -2,13 +2,14 @@
 """E7 图：初始虚高失配下的融合增益与融合位置误差（50 种子）。
 
 设计口径：
-    (a) 融合增益、(b) 融合位置 RMSE；红色为不标定支路，画 50 种子
-    均值的 95% 置信区间；三参数标定支路四档失配结果一致，以水平带表示。
+    (a) 融合增益、(b) 融合位置 RMSE；两图均画 50 种子均值的 95%
+    置信区间。不标定为红色实线圆点；三参数标定四档失配结果一致，
+    用蓝色虚线方点表示。
 数据：
     绘图溯源/数据/第三章/e7_h_mismatch_50seeds.csv
 复现：
     python 新稿/绘图溯源/plot_e7.py
-    输出 Pictures/fig3_2_e7_mismatch.png（300 dpi）
+    输出 Pictures/fig3_2_e7_mismatch.png（14.5 cm 版心宽，600 dpi）
 """
 from pathlib import Path
 import csv
@@ -18,8 +19,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
-from matplotlib.legend_handler import HandlerTuple
 
 BASE = Path(__file__).resolve().parents[1]          # 新稿/
 DATA = BASE / "绘图溯源" / "数据" / "第三章" / "e7_h_mismatch_50seeds.csv"
@@ -27,7 +26,7 @@ OUT = BASE / "Pictures" / "fig3_2_e7_mismatch.png"
 
 plt.rcParams.update({
     "font.family": ["Times New Roman", "SimSun"],
-    "font.size": 9,
+    "font.size": 9.5,
     "axes.unicode_minus": False,
     "mathtext.fontset": "stix",
     "axes.linewidth": 0.8,
@@ -35,7 +34,7 @@ plt.rcParams.update({
     "ytick.direction": "in",
 })
 
-RED, BLUE, GREY = "#B03A2E", "#1F5FA8", "#6E6E6E"
+RED, BLUE = "#B03A2E", "#1F5FA8"
 DS = [0, 10, 20, 40]
 T95 = 2.0096  # t_{0.975, 49}
 
@@ -53,8 +52,8 @@ def mean_ci(vals):
     return m, half
 
 
-fig, axes = plt.subplots(1, 2, figsize=(5.71, 2.32), dpi=300)  # 14.5 cm 版心宽
-fig.subplots_adjust(left=0.092, right=0.985, top=0.845, bottom=0.235, wspace=0.33)
+fig, axes = plt.subplots(1, 2, figsize=(5.71, 3.10), dpi=600)  # 14.5 cm 版心宽
+fig.subplots_adjust(left=0.088, right=0.985, top=0.895, bottom=0.155, wspace=0.30)
 
 panels = [
     (axes[0], "gain_pct", "融合增益 / %", "(a) 融合增益随虚高失配的衰减", (0.0, 17.0)),
@@ -62,60 +61,38 @@ panels = [
 ]
 
 for ax, key, ylab, title, ylim in panels:
-    # 三参数标定：四档失配结果一致，画水平带
+    # 三参数标定：四档失配结果一致，虚线方点 + 浅色 95% 置信带
     m_cal, ci_cal = mean_ci(values("mle3", key, 0))
     ax.fill_between([-1.5, 41.5], m_cal - ci_cal, m_cal + ci_cal,
-                    color=BLUE, alpha=0.13, lw=0, zorder=1)
-    ax.plot([-1.5, 41.5], [m_cal, m_cal], color=BLUE, lw=1.4,
-            solid_capstyle="round", zorder=2)
+                    color=BLUE, alpha=0.10, lw=0, zorder=1)
+    ax.plot(DS, [m_cal] * len(DS), "s--", color=BLUE, lw=1.4, ms=4.2, zorder=2)
 
     # 不标定：均值与 95% 置信区间
     means, cis = zip(*(mean_ci(values("none", key, d)) for d in DS))
-    ax.errorbar(DS, means, yerr=cis, fmt="o-", color=RED, lw=1.4, ms=4.0,
-                capsize=2.5, capthick=0.8, elinewidth=0.8, zorder=3)
+    ax.errorbar(DS, means, yerr=cis, fmt="o-", color=RED, lw=1.4, ms=4.2,
+                capsize=2.8, capthick=0.8, elinewidth=0.8, zorder=3)
 
     ax.set_xlim(-1.5, 41.5)
     ax.set_ylim(*ylim)
     ax.set_xticks(DS)
-    ax.set_xlabel("虚高标称失配 d / km", fontsize=9)
-    ax.set_ylabel(ylab, fontsize=9)
-    ax.set_title(title, fontsize=9.5, pad=4)
-    ax.grid(axis="y", color="#D9D9D9", ls="--", lw=0.55, alpha=0.85)
+    ax.set_xlabel("虚高标称失配 d / km", fontsize=9.3)
+    ax.set_ylabel(ylab, fontsize=9.3)
+    ax.set_title(title, fontsize=9.8, pad=5)
+    ax.grid(axis="y", color="#DCDCDC", ls="--", lw=0.5, alpha=0.8)
     ax.set_axisbelow(True)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.tick_params(length=2.5, labelsize=8.5)
+    ax.tick_params(length=2.6, labelsize=8.8)
 
 handles = [
-    Line2D([], [], color=RED, marker="o", lw=1.4, ms=4.0, label="不标定"),
-    (Patch(facecolor=BLUE, alpha=0.13, edgecolor="none"),
-     Line2D([], [], color=BLUE, lw=1.4)),
+    Line2D([], [], color=RED, marker="o", lw=1.4, ms=4.2, label="不标定"),
+    Line2D([], [], color=BLUE, marker="s", ls="--", lw=1.4, ms=4.2, label="三参数标定"),
 ]
-labels = ["不标定", "三参数标定"]
-legend_kw = dict(handles=handles, labels=labels, frameon=False, fontsize=8,
-                 handlelength=1.8, borderaxespad=0.3, labelspacing=0.35,
-                 handler_map={tuple: HandlerTuple(ndivide=None, pad=0)})
-axes[0].legend(loc="lower left", **legend_kw)
-
-# 标注
-g0, g40 = mean_ci(values("none", "gain_pct", 0))[0], mean_ci(values("none", "gain_pct", 40))[0]
-axes[0].annotate(f"{g0:.1f}% 降至 {g40:.1f}%", xy=(39.4, g40), xytext=(21.0, 7.9),
-                 color=RED, fontsize=7.5,
-                 arrowprops=dict(arrowstyle="-|>", color=RED, lw=0.7,
-                                 shrinkA=0, shrinkB=2, mutation_scale=7))
-
-r0, r40 = mean_ci(values("none", "rmse_fused", 0))[0], mean_ci(values("none", "rmse_fused", 40))[0]
-axes[1].annotate(f"{r0:.1f} km 增至 {r40:.1f} km", xy=(39.4, r40), xytext=(12.5, 28.0),
-                 color=RED, fontsize=7.5,
-                 arrowprops=dict(arrowstyle="-|>", color=RED, lw=0.7,
-                                 shrinkA=0, shrinkB=2, mutation_scale=7))
-
-fig.text(0.5, 0.035,
-         "误差棒与水平带为 50 种子均值的 95% 置信区间；标定支路四档失配结果一致",
-         ha="center", fontsize=7.5, color=GREY)
+axes[0].legend(handles=handles, loc="lower left", frameon=False, fontsize=8.6,
+               handlelength=2.0, borderaxespad=0.3, labelspacing=0.35)
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
-fig.savefig(OUT, dpi=300, facecolor="white")
+fig.savefig(OUT, dpi=600, facecolor="white")
 plt.close(fig)
 print("saved", OUT)
 
