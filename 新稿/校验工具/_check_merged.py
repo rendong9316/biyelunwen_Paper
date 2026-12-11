@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """直接检查唯一正文 新稿/论文全文.md；保留工具名以便追溯。
 
-覆盖：YAML/标题层级(7个一级标题)/列表引用分割线/公式/图表/交叉引用/数据口径/语言风格。
+覆盖：YAML/标题层级(6章+结论+参考文献)/列表引用分割线/公式/图表/交叉引用/数据口径/语言风格。
 所有检查均在完整正文上进行，不读取分章文件，不执行合并。
 """
 import os
@@ -20,7 +20,7 @@ YAML_EXPECT = [
     'tableTitle: "表"', 'tblPrefix: ["表", "表"]', 'tblIndexTemplate: "$$i$$"',
     'titleDelim: " "', "---",
 ]
-EXPECT_H1 = [f"第{i}章" for i in range(1, 8)]
+EXPECT_H1 = [f"第{i}章" for i in range(1, 7)] + ["结论", "参考文献"]
 
 problems = []
 notes = []
@@ -50,10 +50,12 @@ body = "\n".join(lines[19:])
 
 # ---------- 标题层级 ----------
 h1 = re.findall(r"^#\s+(.*)$", body, re.M)
-if not (len(h1) == 7 or (len(h1) == 8 and h1[7].strip() == "参考文献")):
-    add("HEADING", f"一级标题数量非预期（应为7章或7章+参考文献）: {h1}")
-for i, (got, exp) in enumerate(zip(h1[:7], EXPECT_H1), 1):
-    if not got.strip().startswith(exp):
+if len(h1) != len(EXPECT_H1):
+    add("HEADING", f"一级标题数量非预期（应为6章+结论+参考文献，共{len(EXPECT_H1)}个）: {h1}")
+for i, (got, exp) in enumerate(zip(h1, EXPECT_H1), 1):
+    g = got.strip()
+    ok = (g == exp) if exp in ("结论", "参考文献") else g.startswith(exp)
+    if not ok:
         add("HEADING", f"第{i}个一级标题非预期: {got}")
 for mt in re.finditer(r"^(#{1,6})\s+(.*)$", body, re.M):
     if len(mt.group(1)) > 4:
