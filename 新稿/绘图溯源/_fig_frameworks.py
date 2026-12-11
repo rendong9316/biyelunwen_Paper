@@ -70,6 +70,7 @@ class Diagram:
 
     def __init__(self, name, width, height):
         self.name = name
+        self.width, self.height = width, height
         self.fig = plt.figure(figsize=(width, height))
         self.ax = self.fig.add_axes([0, 0, 1, 1])
         self.ax.set_xlim(0, width)
@@ -83,6 +84,8 @@ class Diagram:
              region=None, pad_x=1.5, pad_y=1.0, **kw):
         t = self.ax.text(x, y, s, ha=ha, va=va, fontsize=fs, color=color,
                          linespacing=1.5, zorder=4, **kw)
+        # 所有文字都必须留在画布内，避免图例等无区域文字被裁切
+        self._checks.append((t, (0.0, 0.0, self.width, self.height), 1.0, 1.0))
         if region is not None:
             self._checks.append((t, region, pad_x, pad_y))
         return t
@@ -301,10 +304,10 @@ def fig_jlga():
     d.text(centers[0] + 0.10, 2.05, "自由集合更新", fs=FS_SMALL, ha="left", color=NAVY)
 
     # 图例
-    d.flow([(4.42, 0.30), (4.82, 0.30)])
-    d.text(4.88, 0.30, "处理流", fs=FS_SMALL, ha="left")
-    d.flow([(5.30, 0.30), (5.70, 0.30)], dashed=True)
-    d.text(5.76, 0.30, "反馈与暂态保持", fs=FS_SMALL, ha="left")
+    d.flow([(4.02, 0.30), (4.42, 0.30)])
+    d.text(4.48, 0.30, "处理流", fs=FS_SMALL, ha="left")
+    d.flow([(4.92, 0.30), (5.32, 0.30)], dashed=True)
+    d.text(5.38, 0.30, "反馈与暂态保持", fs=FS_SMALL, ha="left")
     d.save()
 
 
@@ -320,7 +323,7 @@ def fig_exp_framework():
         d.text(x + w / 2, 2.36, role, fs=FS_LABEL, color=STEEL)
 
     d.frame(0.06, 0.06, 6.08, 2.54, dashed=True)
-    d.text(3.10, 2.60, "受控条件：同一在线链路与配对随机种子；配对固定为双门限 6/8 确认，融合采用 SCC",
+    d.text(3.10, 2.575, "受控条件：同一在线链路与配对随机种子；配对固定为双门限 6/8 确认，融合采用 SCC",
            fs=FS_SMALL, color=NAVY, bbox={"facecolor": WHITE, "edgecolor": "none", "pad": 1.6})
 
     # ① 数据
