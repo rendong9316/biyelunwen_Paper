@@ -1,0 +1,37 @@
+场景 single_straight：1 条航迹，84 帧（dt=30s）
+  配准模式: none（不做偏差校正）
+R1 偏差估计: dr=0m, da=0.00deg (真实: 0m, 0.00deg)
+R2 偏差估计: dr=0m, da=0.00deg (真实: 0m, 0.00deg)
+
+========== PAPER METRICS (online): single_straight ==========
+targets=1  frames=84
+
+[1] RMSE (km)
+  R1_only   n=   31  rms= 12.125
+  R2_only   n=   69  rms= 25.059
+  SCC       n=   26  rms=  6.841
+
+[2] TRACK LENGTH (frames)
+  R1: total=1  real=1 (mean=31.0)  false=0
+  R2: total=1  real=1 (mean=69.0)  false=0
+  系统航迹: 目标 1，比值均值 1.000 中位 1.000，延长 0 缩短 0
+
+[3] MATCHING
+  pairs=1  correct=1  wrong=0  missed=0  precision=100.0%  recall=100.0%
+
+[4] FALSE TRACK RATE
+  R1=0.0%  R2=0.0%
+
+[5] FUSION COVERAGE
+  both=26  R1_only=0  R2_only=43  coverage=37.7%
+
+[6] COMMON-FRAME RMSE (fair comparison)
+  n=26  R1=12.676  R2=31.348  fused=6.841  gain_vs_best_single=46.0%
+
+[7] CONSISTENCY / LIMITS
+  NEES: R1=1.38  R2=2.30   [consistent ~2]
+  rho(R1,R2)=-0.775
+  theoretical: indep=11.751  optimal(rho)=5.990  actual=6.841
+====================================================
+
+主链路完成：84 帧

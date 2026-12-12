@@ -1,0 +1,37 @@
+场景 adsb_0002：42 条航迹，240 帧（dt=30s）
+  配准[mean] 命中缓存 0fcf7278
+R1 偏差估计: dr=48896m, da=-3.00deg (真实: 20000m, -3.00deg)
+R2 偏差估计: dr=15686m, da=3.50deg (真实: -15000m, 3.50deg)
+
+========== PAPER METRICS (online): adsb_0002 ==========
+targets=42  frames=240
+
+[1] RMSE (km)
+  R1_only   n= 1321  rms= 15.582
+  R2_only   n= 1329  rms= 22.033
+  SCC       n=  935  rms= 12.355
+
+[2] TRACK LENGTH (frames)
+  R1: total=43  real=43 (mean=35.9)  false=0
+  R2: total=42  real=42 (mean=36.6)  false=0
+  系统航迹: 目标 42，比值均值 0.980 中位 1.000，延长 12 缩短 16
+
+[3] MATCHING
+  pairs=42  correct=41  wrong=1  missed=2  precision=97.6%  recall=97.6%
+
+[4] FALSE TRACK RATE
+  R1=0.0%  R2=0.0%
+
+[5] FUSION COVERAGE
+  both=1124  R1_only=522  R2_only=195  coverage=61.1%
+
+[6] COMMON-FRAME RMSE (fair comparison)
+  n=900  R1=14.069  R2=19.443  fused=12.208  gain_vs_best_single=13.2%
+
+[7] CONSISTENCY / LIMITS
+  NEES: R1=2.02  R2=2.39   [consistent ~2]
+  rho(R1,R2)=+0.297
+  theoretical: indep=11.398  optimal(rho)=12.848  actual=12.208
+====================================================
+
+主链路完成：240 帧
