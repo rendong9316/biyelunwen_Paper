@@ -1,0 +1,5 @@
+scenario,seed,variant,n_covisible,n_pairs,n_correct,n_wrong,n_missed,precision_pct,recall_pct,weighted_cost,mean_delay_frames,valid_dual_frames
+S2_parallel,68,A0_dualgate,6,6,6,0,0,100,100,0,9.5,94
+S2_parallel,68,A1_4d_greedy,6,6,6,0,0,100,100,0,9.66666666666667,93
+S2_parallel,68,A2_4d_global,6,6,6,0,0,100,100,0,9.66666666666667,93
+S2_parallel,68,A3_jlr_sprt,6,6,6,0,0,100,100,0,10.3333333333333,89

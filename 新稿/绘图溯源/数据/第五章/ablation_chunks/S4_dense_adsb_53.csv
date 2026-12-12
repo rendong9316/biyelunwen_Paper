@@ -1,0 +1,5 @@
+scenario,seed,variant,n_covisible,n_pairs,n_correct,n_wrong,n_missed,precision_pct,recall_pct,weighted_cost,mean_delay_frames,valid_dual_frames
+S4_dense_adsb,53,A0_dualgate,57,50,41,9,16,82,71.9298245614035,61,7.02439024390244,805
+S4_dense_adsb,53,A1_4d_greedy,57,56,48,8,9,85.7142857142857,84.2105263157895,49,6.33333333333333,958
+S4_dense_adsb,53,A2_4d_global,57,56,49,7,8,87.5,85.9649122807018,43,5.89795918367347,999
+S4_dense_adsb,53,A3_jlr_sprt,57,49,49,0,8,100,85.9649122807018,8,8.6734693877551,865

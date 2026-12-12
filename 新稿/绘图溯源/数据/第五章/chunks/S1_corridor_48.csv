@@ -1,0 +1,6 @@
+scenario,seed,method,n_targets,n_covisible,n_pairs,n_correct,n_wrong,n_missed,precision_pct,recall_pct,weighted_cost,mean_delay_frames,valid_dual_frames
+S1_corridor,48,nn,63,57,61,47,14,10,77.0491803278689,82.4561403508772,80,8,906
+S1_corridor,48,sequential,63,57,55,55,0,2,100,96.4912280701754,2,5.56363636363636,1177
+S1_corridor,48,dualgate,63,57,55,55,0,2,100,96.4912280701754,2,6.87272727272727,1102
+S1_corridor,48,mewf,63,57,56,56,0,1,100,98.2456140350877,1,5.08928571428571,1219
+S1_corridor,48,jlr_sprt,63,57,54,54,0,3,100,94.7368421052632,3,7.03703703703704,1092

@@ -1,0 +1,6 @@
+scenario,seed,method,n_targets,n_covisible,n_pairs,n_correct,n_wrong,n_missed,precision_pct,recall_pct,weighted_cost,mean_delay_frames,valid_dual_frames
+S2_parallel,67,nn,6,6,6,6,0,0,100,100,0,12.3333333333333,63
+S2_parallel,67,sequential,6,6,6,6,0,0,100,100,0,5,107
+S2_parallel,67,dualgate,6,6,6,6,0,0,100,100,0,8,89
+S2_parallel,67,mewf,6,6,6,6,0,0,100,100,0,5,107
+S2_parallel,67,jlr_sprt,6,6,6,6,0,0,100,100,0,8.83333333333333,84

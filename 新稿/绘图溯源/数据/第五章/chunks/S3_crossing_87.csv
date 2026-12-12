@@ -1,0 +1,6 @@
+scenario,seed,method,n_targets,n_covisible,n_pairs,n_correct,n_wrong,n_missed,precision_pct,recall_pct,weighted_cost,mean_delay_frames,valid_dual_frames
+S3_crossing,87,nn,8,8,7,3,4,5,42.8571428571429,37.5,25,9.33333333333333,47
+S3_crossing,87,sequential,8,8,8,8,0,0,100,100,0,5.75,150
+S3_crossing,87,dualgate,8,8,8,8,0,0,100,100,0,7.875,133
+S3_crossing,87,mewf,8,8,8,8,0,0,100,100,0,5.75,150
+S3_crossing,87,jlr_sprt,8,8,8,8,0,0,100,100,0,10.125,115
