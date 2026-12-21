@@ -38,7 +38,7 @@ TMP_DIR = HERE / "_tmp"
 # =============================================================================
 # 封面、扉页、摘要与声明元数据（如需修改个人信息或摘要，直接改此处即可）
 # =============================================================================
-THESIS_TITLE_CN = "短波外辐射源双源航迹关联融合方法研究"
+THESIS_TITLE_CN = "短波外辐射源双照射源航迹关联融合方法研究"
 THESIS_TITLE_EN = (
     "RESEARCH ON TRACK ASSOCIATION AND FUSION METHOD\n"
     "FOR SHORT-WAVE EXTERNAL RADIATION SOURCES WITH DUAL ILLUMINATORS"
@@ -152,6 +152,7 @@ DECL_ORIG = (
     "是本人在导师指导下，在哈尔滨工业大学攻读学士学位期间独立进行研究工作所取得的成果，"
     "且综合设计（论文）中除已标注引用文献的部分外不包含他人完成或已发表的研究成果。"
     "对本综合设计（论文）的研究工作做出重要贡献的个人和集体，均已在文中以明确方式注明。"
+    "本综合设计（论文）对使用AI工具的情况进行了明确标注。"
 )
 DECL_USE = (
     "本科综合设计（论文）是本科生在哈尔滨工业大学攻读学士学位期间完成的成果，"
@@ -164,6 +165,21 @@ DECL_USE = (
 )
 DECL_CONF = "保密论文在保密期内遵守有关保密规定，解密后适用于此使用权限规定。"
 DECL_ACK = "本人知悉本科综合设计（论文）的使用权限，并将遵守有关规定。"
+
+ACHIEVEMENT_HEADING = "一、申请及已获得的专利"
+ACHIEVEMENT_ITEMS = [
+    "［1］耿钧，任东，孟美汐，周仕扬. 一种考虑双基地观测集合异构的异步航迹配准方法及系统: 中国, 202611690369.9[P]. 2026-10-29.（已受理）",
+]
+
+ACK_PARAGRAPHS = [
+    "大学时光弹指一挥间。回望在哈工大度过的几年，虽然一路走来有过迷茫与困难，但在许多人的帮助和陪伴下，我得以一步步走到今天。在毕业之际，谨向所有给予我关心、支持和帮助的人，致以最诚挚的感谢。",
+    "首先，我要特别感谢我的导师耿钧老师。我们之间颇有缘分，您既是我的导师，也是我的老乡，更担任我的班主任和书院导师。从大一开始，您便深度参与到我的大学生活之中，在学业规划与未来发展上为我指点迷津、出谋划策。大三时，在随机分析的课堂上，我又一次感受到您一贯认真严谨的教学态度，也因此受到许多启发。一路走来，能够在求学期间得到您的指导与关照，我倍感幸运；未来还有机会与您继续参与科研、共同探索，我更是深感荣幸。",
+    "其次，我要感谢我的父母。多年来，你们始终以坚韧的肩膀撑起这个家，默默承担生活中的种种压力，为我创造了安心求学的条件，一路支持我走到今天。你们的付出，我始终铭记于心。每当身处困境、感到迷茫时，想到你们为我所做的一切，我便有了继续向前的勇气和决心。未来，我一定会更加努力，不辜负你们的付出，也用自己的行动好好报答你们。",
+    "感谢实验室里的各位师兄师姐：郭依佳师姐、张勋师兄、董海宇师姐、雷鹏师兄、周仕扬师兄、刘思琪师姐、马雨晴师姐、叶程鹏师兄、张睿语师姐、郭超然师兄、曾崇景师兄、谢明航师姐、杨子慧师姐。由你们组成的大家庭，让我感受到了家一般的温暖。作为刚刚进入课题组的新人，我在科研起步和日常生活中都得到了大家许多帮助与鼓励。特别感谢叶程鹏师兄在前沿科技领域给予我的指导与支持，让我有机会接触和了解更多实用技能。",
+    "感谢我的同门与同窗孟美汐同学。从大一时的初次合作，到如今一路同行，你始终是我值得信赖的伙伴，在科研、学习和生活中给予了我许多帮助。衷心祝愿你在博士阶段科研顺利，在未来的道路上不断有所收获。",
+    "此外，感谢哈工大电信学院对我的培养，感谢各位专业课老师为我打下的知识基础，也感谢论文评审与答辩专家提出的宝贵意见，使我的论文得以不断完善。",
+    "最后，感谢所有曾经帮助、关心和陪伴过我的人。大学四年的经历，因为有你们而更加充实，也因为有你们而值得珍藏。青山不改，绿水长流，愿我们各自奔赴前程，也期待未来再相逢！",
+]
 
 # =============================================================================
 # OOXML 常量与底层工具函数
@@ -361,6 +377,213 @@ def run_pandoc(md_path: Path, ref_doc: Path, out_raw: Path):
 # =============================================================================
 # Step 2: OOXML 深度排版与前后置组装
 # =============================================================================
+EQ_NUM_RE = re.compile(r"^\(\s*(\d+)\s*[-−－]\s*(\d+)\s*\)$")
+EQ_REF_RE = re.compile(r"公式[\s\u00a0]*\((\d+)\s*[-−－]\s*(\d+)\)")
+
+
+def _norm_eq_dash(s: str) -> str:
+    return s.replace("\u2212", "-").replace("−", "-").replace("－", "-")
+
+
+def _cell_omml_text(cell) -> str:
+    parts = []
+    for omath in cell._tc.findall(".//" + M_OMATH):
+        for node in omath.iter():
+            if node.tag == qn("m:t") and node.text:
+                parts.append(node.text)
+    return "".join(parts)
+
+
+def _next_bookmark_id(doc) -> int:
+    ids = [
+        int(b.get(qn("w:id")))
+        for b in doc.element.body.findall(".//" + qn("w:bookmarkStart"))
+        if b.get(qn("w:id")) and b.get(qn("w:id")).isdigit()
+    ]
+    return max(ids, default=0) + 1
+
+
+def _make_text_run_el(text: str, rpr_template=None, cn="宋体", en="Times New Roman", size_pt=12):
+    r = OxmlElement("w:r")
+    if rpr_template is not None:
+        rPr = copy.deepcopy(rpr_template)
+        r.append(rPr)
+    else:
+        rPr = OxmlElement("w:rPr")
+        set_rfonts(rPr, cn=cn, en=en)
+        sz = OxmlElement("w:sz")
+        sz.set(qn("w:val"), str(int(round(size_pt * 2))))
+        szCs = OxmlElement("w:szCs")
+        szCs.set(qn("w:val"), str(int(round(size_pt * 2))))
+        rPr.append(sz)
+        rPr.append(szCs)
+        r.append(rPr)
+    t = OxmlElement("w:t")
+    if text.startswith(" ") or text.endswith(" "):
+        t.set(qn("xml:space"), "preserve")
+    t.text = text
+    r.append(t)
+    return r
+
+
+def _make_ref_field_runs(bookmark_name: str, display_text: str, rpr_template=None):
+    def fld_char(kind):
+        r = OxmlElement("w:r")
+        fc = OxmlElement("w:fldChar")
+        fc.set(qn("w:fldCharType"), kind)
+        r.append(fc)
+        return r
+
+    r_instr = OxmlElement("w:r")
+    it = OxmlElement("w:instrText")
+    it.set(qn("xml:space"), "preserve")
+    it.text = f" REF {bookmark_name} \\h "
+    r_instr.append(it)
+
+    r_res = _make_text_run_el(display_text, rpr_template=rpr_template, cn="宋体", en="Times New Roman", size_pt=12)
+    return [fld_char("begin"), r_instr, fld_char("separate"), r_res, fld_char("end")]
+
+
+def convert_eqnums_and_refs(doc):
+    """对齐最新版 md2word-workflow/eqnum_to_fields.py：
+    1. 将 1x2 公式表右列 OMML 编号替换为普通 Times New Roman 12pt 文本并加书签 _RefEqNNN；
+    2. 将正文（含跨 run 拆分）中的 公式(N-M) 替换为 普通文本 '公式' + Word REF 域；
+    3. 严格校验无残留 OMML 编号、无未解析公式引用。
+    """
+    mapping = {}
+    bid = _next_bookmark_id(doc)
+    n_eq_num = 0
+
+    for tbl in doc.tables:
+        try:
+            if len(tbl.rows) != 1 or len(tbl.columns) != 2:
+                continue
+        except Exception:
+            continue
+        c0, c1 = tbl.rows[0].cells[0], tbl.rows[0].cells[1]
+        if not (c0._tc.findall(".//" + M_OMATH) and c1._tc.findall(".//" + M_OMATH)):
+            continue
+        raw_txt = _norm_eq_dash(_cell_omml_text(c1)).strip()
+        m = EQ_NUM_RE.match(raw_txt)
+        if not m:
+            continue
+        key = f"{m.group(1)}-{m.group(2)}"
+        norm_disp = f"({key})"
+        n_eq_num += 1
+        bm = f"_RefEq{n_eq_num:03d}"
+
+        # 找到右列承载编号的段落并替换其全部非 pPr 子节点为 书签 + 普通新罗马文本
+        target_p = next((p for p in c1.paragraphs if p._p.findall(".//" + M_OMATH)), c1.paragraphs[0])
+        p_el = target_p._p
+        for child in list(p_el):
+            if child.tag != qn("w:pPr"):
+                p_el.remove(child)
+
+        bs = OxmlElement("w:bookmarkStart")
+        bs.set(qn("w:id"), str(bid))
+        bs.set(qn("w:name"), bm)
+        be = OxmlElement("w:bookmarkEnd")
+        be.set(qn("w:id"), str(bid))
+        r_num = _make_text_run_el(norm_disp, rpr_template=None, cn="宋体", en="Times New Roman", size_pt=12)
+        p_el.append(bs)
+        p_el.append(r_num)
+        p_el.append(be)
+
+        mapping[key] = bm
+        bid += 1
+
+    # 转换正文引用：合并同一段落内相邻纯文本 run 中被拆分的 公式(N-M)
+    n_refs = 0
+    unresolved = []
+
+    def process_para(para):
+        nonlocal n_refs
+        # 先在单 run 内快速匹配；若整段包含 "公式" 且含 "("，则把相邻可合并纯文本 run 归并后再替换
+        full_txt = para.text
+        if "公式" not in full_txt or "(" not in full_txt:
+            return
+        # 归并相邻纯文本 run（跳过含 drawing/fldChar/br/tab 的 run）
+        p_el = para._p
+        children = list(p_el)
+        i = 0
+        while i < len(children):
+            el = children[i]
+            if el.tag == qn("w:r") and el.find(qn("w:t")) is not None and not any(
+                el.find(qn(t)) is not None for t in ("w:drawing", "w:fldChar", "w:br", "w:tab", "w:instrText")
+            ):
+                # 向后合并连续的普通文本 run，仅当它们在同一 rPr 风格或跨 "公式(" 边界时
+                j = i + 1
+                buf = el.find(qn("w:t")).text or ""
+                to_merge = []
+                while j < len(children):
+                    nxt = children[j]
+                    if nxt.tag == qn("w:r") and nxt.find(qn("w:t")) is not None and not any(
+                        nxt.find(qn(t)) is not None for t in ("w:drawing", "w:fldChar", "w:br", "w:tab", "w:instrText")
+                    ):
+                        # 仅当当前 run 末尾可能处于 "公式(" 拆分状态时才合并
+                        if buf.endswith(("公", "公式", "公式(", "公式\u00a0")) or re.search(r"公式[\s\u00a0]*\([\d\-−－]*$", buf):
+                            buf += nxt.find(qn("w:t")).text or ""
+                            to_merge.append(nxt)
+                            j += 1
+                            continue
+                    break
+                if to_merge:
+                    t_el = el.find(qn("w:t"))
+                    t_el.text = buf
+                    if buf.startswith(" ") or buf.endswith(" "):
+                        t_el.set(qn("xml:space"), "preserve")
+                    for m_el in to_merge:
+                        p_el.remove(m_el)
+                    children = list(p_el)
+            i += 1
+
+        for r_el in list(p_el.findall(qn("w:r"))):
+            if any(r_el.find(qn(t)) is not None for t in ("w:drawing", "w:fldChar", "w:instrText")):
+                continue
+            t_el = r_el.find(qn("w:t"))
+            if t_el is None or not t_el.text or "公式" not in t_el.text:
+                continue
+            txt = t_el.text
+            matches = list(EQ_REF_RE.finditer(txt))
+            if not matches:
+                continue
+            rpr = r_el.find(qn("w:rPr"))
+            new_nodes = []
+            pos = 0
+            for m in matches:
+                if m.start() > pos:
+                    new_nodes.append(_make_text_run_el(txt[pos:m.start()], rpr_template=rpr))
+                key = f"{m.group(1)}-{m.group(2)}"
+                bm = mapping.get(key)
+                if bm:
+                    new_nodes.append(_make_text_run_el("公式", rpr_template=rpr))
+                    new_nodes.extend(_make_ref_field_runs(bm, f"({key})", rpr_template=rpr))
+                    n_refs += 1
+                else:
+                    unresolved.append(m.group(0))
+                    new_nodes.append(_make_text_run_el(m.group(0), rpr_template=rpr))
+                pos = m.end()
+            if pos < len(txt):
+                new_nodes.append(_make_text_run_el(txt[pos:], rpr_template=rpr))
+
+            idx_in_p = list(p_el).index(r_el)
+            p_el.remove(r_el)
+            for k_idx, node in enumerate(new_nodes):
+                p_el.insert(idx_in_p + k_idx, node)
+
+    for p in doc.paragraphs:
+        process_para(p)
+    for tbl in doc.tables:
+        for row in tbl.rows:
+            for cell in row.cells:
+                for p in cell.paragraphs:
+                    process_para(p)
+
+    if unresolved:
+        raise RuntimeError(f"存在未解析的公式交叉引用: {unresolved}")
+    return n_eq_num, n_refs
+
+
 def is_formula_table(tbl):
     try:
         if len(tbl.rows) != 1 or len(tbl.columns) != 2:
@@ -632,6 +855,12 @@ def format_body_headings_and_paragraphs(doc):
             if st_name == "Heading 1":
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 p.paragraph_format.page_break_before = True
+                # Pandoc 会把 Markdown 标题中连续多个半角空格折叠为 1 个，此处恢复哈工大两字大标题间距
+                raw_h1 = p.text.strip()
+                if re.fullmatch(r"第\s*1\s*章\s+绪\s*论", raw_h1):
+                    p.text = "第1章 绪  论"
+                elif re.fullmatch(r"结\s*论", raw_h1):
+                    p.text = "结    论"
                 for r in p.runs:
                     set_run_font(r, cn="黑体", en="Times New Roman", size=18, bold=False)
             elif st_name == "Heading 2":
@@ -798,7 +1027,7 @@ def build_front_elements(h1_style_id):
     add_section_break_para(f)
 
     # Section 2: 中文摘要
-    p_abs = add_p(f, "摘  要", cn="黑体", size=18, bold=False,
+    p_abs = add_p(f, "摘    要", cn="黑体", size=18, bold=False,
                   align=WD_ALIGN_PARAGRAPH.CENTER, before=19.55, after=15.6)
     set_pstyle_id(p_abs, h1_style_id)
     p_abs.paragraph_format.page_break_before = False
@@ -806,7 +1035,7 @@ def build_front_elements(h1_style_id):
         add_p(f, para, cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=2)
     add_p(f, "", size=12)
     p_kw = add_p(f, "", cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=0)
-    set_hanging_chars(p_kw, chars=400, size_pt=12)
+    set_first_line_chars(p_kw, 0, size_pt=12)
     set_run_font(p_kw.add_run("关键词："), cn="黑体", size=12, bold=False)
     set_run_font(p_kw.add_run(CN_KEYWORDS), cn="宋体", size=12, bold=False)
     add_section_break_para(f)
@@ -820,43 +1049,85 @@ def build_front_elements(h1_style_id):
         add_p(f, para, en="Times New Roman", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=2)
     add_p(f, "", size=12)
     p_ekw = add_p(f, "", en="Times New Roman", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=0)
-    set_hanging_chars(p_ekw, chars=450, size_pt=12)
+    set_first_line_chars(p_ekw, 0, size_pt=12)
     set_run_font(p_ekw.add_run("Keywords: "), en="Times New Roman", size=12, bold=True)
     set_run_font(p_ekw.add_run(EN_KEYWORDS), en="Times New Roman", size=12, bold=False)
     add_section_break_para(f)
 
     # Section 4: 目录
-    add_p(f, "目  录", cn="黑体", size=18, bold=False,
+    add_p(f, "目    录", cn="黑体", size=18, bold=False,
           align=WD_ALIGN_PARAGRAPH.CENTER, before=19.55, after=15.6)
     p_toc = add_p(f, "", cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.LEFT, indent_chars=0)
+    set_first_line_chars(p_toc, 0, size_pt=12)
     add_toc_field(p_toc)
     add_section_break_para(f)
 
     return [copy.deepcopy(el) for el in f.element.body if el.tag != qn("w:sectPr")]
 
 
-def build_decl_elements(h1_style_id):
+def build_back_elements(h1_style_id):
+    """按基准稿顺序补齐后置三章：
+    1) 攻读学士学位期间取得创新性成果
+    2) 哈尔滨工业大学本科综合设计（论文）<软换行>原创性声明和使用权限
+    3) 致    谢
+    """
     d = Document()
-    add_section_break_para(d)
-    p_h = add_p(d, "原创性声明和使用权限", cn="黑体", size=18, bold=False,
-                align=WD_ALIGN_PARAGRAPH.CENTER, before=19.55, after=15.6)
-    set_pstyle_id(p_h, h1_style_id)
-    p_h.paragraph_format.page_break_before = False
-    add_p(d, "本科综合设计（论文）原创性声明", cn="黑体", size=14, bold=False,
-          align=WD_ALIGN_PARAGRAPH.CENTER, before=12, after=12)
+
+    # 1. 攻读学士学位期间取得创新性成果
+    p_ach = add_p(d, "攻读学士学位期间取得创新性成果", cn="黑体", size=18, bold=False,
+                  align=WD_ALIGN_PARAGRAPH.CENTER, before=19.55, after=15.6)
+    set_pstyle_id(p_ach, h1_style_id)
+    p_ach.paragraph_format.page_break_before = True
+    add_p(d, ACHIEVEMENT_HEADING, cn="黑体", size=12, bold=False,
+          align=WD_ALIGN_PARAGRAPH.LEFT, indent_chars=0, before=6, after=6)
+    for item in ACHIEVEMENT_ITEMS:
+        p_it = add_p(d, item, cn="宋体", size=10.5, bold=False,
+                     align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=0)
+        set_hanging_chars(p_it, chars=200, size_pt=10.5)
+
+    # 2. 哈尔滨工业大学本科综合设计（论文）\n原创性声明和使用权限（单段落软换行，目录中合为一行）
+    p_decl = d.add_paragraph()
+    set_pstyle_id(p_decl, h1_style_id)
+    p_decl.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    pf_d = p_decl.paragraph_format
+    pf_d.space_before = Pt(19.55)
+    pf_d.space_after = Pt(15.6)
+    pf_d.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
+    pf_d.line_spacing = 1.25
+    pf_d.page_break_before = True
+    pf_d.keep_with_next = True
+    set_first_line_chars(p_decl, 0, size_pt=18)
+    r_d1 = p_decl.add_run("哈尔滨工业大学本科综合设计（论文）")
+    set_run_font(r_d1, cn="黑体", size=18, bold=False)
+    r_br = p_decl.add_run()
+    r_br.add_break()
+    r_d2 = p_decl.add_run("原创性声明和使用权限")
+    set_run_font(r_d2, cn="黑体", size=18, bold=False)
+
+    add_p(d, "本科综合设计（论文）原创性声明", cn="黑体", size=15, bold=False,
+          align=WD_ALIGN_PARAGRAPH.CENTER, indent_chars=0, before=12, after=12)
     add_p(d, DECL_ORIG, cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=2)
     add_p(d, "作者签名：                    日期：      年    月    日",
-          cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.RIGHT, before=24, after=24)
+          cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.RIGHT, indent_chars=0, before=24, after=24)
 
-    add_p(d, "本科综合设计（论文）使用权限", cn="黑体", size=14, bold=False,
-          align=WD_ALIGN_PARAGRAPH.CENTER, before=18, after=12)
+    add_p(d, "本科综合设计（论文）使用权限", cn="黑体", size=15, bold=False,
+          align=WD_ALIGN_PARAGRAPH.CENTER, indent_chars=0, before=18, after=12)
     add_p(d, DECL_USE, cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=2)
     add_p(d, DECL_CONF, cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=2)
     add_p(d, DECL_ACK, cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=2)
     add_p(d, "作者签名：                    日期：      年    月    日",
-          cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.RIGHT, before=24, after=12)
+          cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.RIGHT, indent_chars=0, before=24, after=12)
     add_p(d, "导师签名：                    日期：      年    月    日",
-          cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.RIGHT, before=12, after=0)
+          cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.RIGHT, indent_chars=0, before=12, after=0)
+
+    # 3. 致    谢
+    p_ack = add_p(d, "致    谢", cn="黑体", size=18, bold=False,
+                  align=WD_ALIGN_PARAGRAPH.CENTER, before=19.55, after=15.6)
+    set_pstyle_id(p_ack, h1_style_id)
+    p_ack.paragraph_format.page_break_before = True
+    for para in ACK_PARAGRAPHS:
+        add_p(d, para, cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=2)
+
     return [copy.deepcopy(el) for el in d.element.body if el.tag != qn("w:sectPr")]
 
 
@@ -983,7 +1254,9 @@ def format_and_assemble(raw_docx: Path, assembled_docx: Path, tmp_mid: Path):
     configure_styles(doc)
 
     usable_twips = int(Cm(15.0).twips)
+    n_eq_num, n_eq_ref = convert_eqnums_and_refs(doc)
     n_eq = fix_formula_tables(doc, usable_twips)
+    assert n_eq_num == n_eq, f"公式编号转换数({n_eq_num})与公式表数({n_eq})不一致"
     n_tbl = format_data_tables(doc, usable_twips)
     n_fig, n_cap = format_figures_and_captions(doc)
     n_cite = format_citations_superscript(doc)
@@ -1001,7 +1274,7 @@ def format_and_assemble(raw_docx: Path, assembled_docx: Path, tmp_mid: Path):
         body.insert(0, el)
 
     tail_sect = body.find(qn("w:sectPr"))
-    for el in build_decl_elements(h1_style_id):
+    for el in build_back_elements(h1_style_id):
         tail_sect.addprevious(el)
 
     doc.save(str(tmp_mid))
@@ -1032,8 +1305,8 @@ def format_and_assemble(raw_docx: Path, assembled_docx: Path, tmp_mid: Path):
 
     doc2.save(str(assembled_docx))
     print(
-        f"      统计: 分节={len(doc2.sections)}, 公式={n_eq}, 三线表={n_tbl}, "
-        f"插图={n_fig}, 图表题={n_cap}, 上角标引文={n_cite}, 参考文献={n_ref}"
+        f"      统计: 分节={len(doc2.sections)}, 公式={n_eq}(纯文本编号={n_eq_num}, REF域={n_eq_ref}), "
+        f"三线表={n_tbl}, 插图={n_fig}, 图表题={n_cap}, 上角标引文={n_cite}, 参考文献={n_ref}"
     )
 
 
@@ -1051,8 +1324,8 @@ def finalize_with_word(work_docx: Path, final_docx: Path, export_pdf: bool = Fal
         doc = word.Documents.Open(
             str(work_docx), ConfirmConversions=False, ReadOnly=False, AddToRecentFiles=False
         )
-        # 写作指南 3.6: TOC 1 黑体小4号(12pt), TOC 2/3 宋体小4号(12pt)
-        for sid, cn in ((-20, "黑体"), (-21, "宋体"), (-22, "宋体")):
+        # 写作指南 3.6: TOC 1 黑体小4号(12pt), TOC 2/3 宋体小4号(12pt)，且严禁继承正文首行缩进
+        for sid, cn, left_pt in ((-20, "黑体", 0.0), (-21, "宋体", 24.0), (-22, "宋体", 48.0)):
             st = doc.Styles(sid)
             st.Font.NameFarEast = cn
             st.Font.NameAscii = "Times New Roman"
@@ -1063,6 +1336,10 @@ def finalize_with_word(work_docx: Path, final_docx: Path, export_pdf: bool = Fal
             st.ParagraphFormat.LineSpacing = 15.0  # 1.25 倍行距
             st.ParagraphFormat.SpaceBefore = 0
             st.ParagraphFormat.SpaceAfter = 0
+            st.ParagraphFormat.FirstLineIndent = 0
+            st.ParagraphFormat.CharacterUnitFirstLineIndent = 0
+            st.ParagraphFormat.LeftIndent = left_pt
+            st.ParagraphFormat.CharacterUnitLeftIndent = 0
 
         for _ in range(2):
             doc.Fields.Update()
@@ -1076,10 +1353,12 @@ def finalize_with_word(work_docx: Path, final_docx: Path, export_pdf: bool = Fal
             doc.SaveAs2(str(pdf_path), FileFormat=17)
             print(f"      同步导出 PDF: {pdf_path}")
         doc.Close(False)
-        shutil.copy2(work_docx, final_docx)
-        print(f"[DONE] 已生成最终版 Word: {final_docx}（共 {n_pages} 页）")
     finally:
         word.Quit()
+    import time
+    time.sleep(0.5)
+    shutil.copy2(work_docx, final_docx)
+    print(f"[DONE] 已生成最终版 Word: {final_docx}（共 {n_pages} 页）")
 
 
 def main():
