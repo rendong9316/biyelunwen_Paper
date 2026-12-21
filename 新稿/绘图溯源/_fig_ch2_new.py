@@ -45,10 +45,10 @@ os.makedirs(OUT, exist_ok=True)
 R_E = 6371.0
 C_RED, C_BLUE, C_GREEN, C_ORANGE, C_GRAY = "#c0392b", "#2471a3", "#1e8449", "#d68910", "#7f8c8d"
 
-NEAR = dict(r1=(104.0, 30.7), t1=(100.0, 30.7), c1=93.0,
-            r2=(106.5, 29.6), t2=(102.5, 29.6), c2=93.0, half=22.5)
+NEAR = dict(r1=(105.25, 30.15), t1=(101.25, 31.15), c1=93.0,
+            r2=(105.25, 30.15), t2=(101.25, 29.15), c2=93.0, half=22.5)
 COMP = dict(r1=(92.50, 31.45), t1=(88.50, 31.45), c1=83.533,
-            r2=(92.50, 30.55), t2=(88.50, 30.55), c2=88.770, half=7.5)
+            r2=(92.50, 31.45), t2=(88.61, 29.46), c2=92.733, half=7.5)
 RMIN, RMAX = 1000.0, 2000.0
 
 
@@ -83,53 +83,62 @@ def sector(lo, la, az, half, r1=RMIN, r2=RMAX, n=60):
     return pts
 
 
+def arc(lo1, la1, lo2, la2):
+    p1, p2 = math.radians(la1), math.radians(la2)
+    dl = math.radians(lo2 - lo1)
+    a = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * R_E * math.asin(min(1.0, math.sqrt(a)))
+
+
 def in_view(lo, la, st, half):
     az = bearing(st[0], st[1], lo, la)
-    d = chord(st[0], st[1], lo, la)
+    d = arc(st[0], st[1], lo, la)
     return (abs((az - st[2] + 180) % 360 - 180) <= half) and (RMIN <= d <= RMAX)
 
 
 def layout_panel(ax, cfg, title, alpha):
-    for key, col, lab in (("r1", C_BLUE, "R1"), ("r2", C_GREEN, "R2")):
-        st = cfg[key]
+    rx = cfg["r1"]
+    for key, col, tx_lab in (("r1", C_BLUE, "Tx1"), ("r2", C_GREEN, "Tx2")):
         cd = cfg["c1"] if key == "r1" else cfg["c2"]
-        ax.add_patch(Polygon(sector(st[0], st[1], cd, cfg["half"]), closed=True,
+        ax.add_patch(Polygon(sector(rx[0], rx[1], cd, cfg["half"]), closed=True,
                              fc=col, alpha=alpha, ec=col, lw=0.9))
-        ax.plot(*st, "^", color=col, ms=9, zorder=6)
-        ax.annotate(lab, st, textcoords="offset points", xytext=(6, 6), color=col, fontsize=10)
         tx = cfg["t1"] if key == "r1" else cfg["t2"]
-        ax.plot(*tx, "s", color=C_RED, ms=5, zorder=5)
-        ax.plot([tx[0], st[0]], [tx[1], st[1]], "--", color=C_RED, lw=0.9)
-        ax.annotate("Tx" + lab[1], tx, textcoords="offset points", xytext=(-22, -13),
-                    color=C_RED, fontsize=8.5)
+        ax.plot(*tx, "s", color=C_RED, ms=5.5, zorder=5)
+        ax.plot([tx[0], rx[0]], [tx[1], rx[1]], "--", color=C_RED, lw=0.9)
+        dy = 7 if key == "r1" else -13
+        ax.annotate(tx_lab, tx, textcoords="offset points", xytext=(-20, dy),
+                    color=C_RED, fontsize=9)
+    ax.plot(*rx, "^", color="#111111", ms=9, zorder=7)
+    ax.annotate("Rx", rx, textcoords="offset points", xytext=(6, 6), color="#111111", fontsize=10, fontweight="bold")
     ax.set_xlabel("经度 / °E")
     ax.set_ylabel("纬度 / °N")
-    ax.set_title(title, fontsize=10.5)
+    ax.text(0.5, -0.20, title, transform=ax.transAxes, ha="center", va="top", fontsize=10.5)
     ax.grid(ls=":", color="0.85")
 
 
 def fig2_1():
-    fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.6))
+    fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.9))
 
-    layout_panel(axes[0], NEAR, "(a) 近共视布设：两站覆盖几乎重合", 0.16)
+    layout_panel(axes[0], NEAR, "(a) 近共视布设（单接收站共用宽波束）", 0.16)
     axes[0].set_xlim(98, 127)
     axes[0].set_ylim(22, 38)
 
-    layout_panel(axes[1], COMP, "(b) 覆盖互补布设：南北错开 100 km", 0.20)
+    layout_panel(axes[1], COMP, "(b) 覆盖互补布设（单接收站双波束错开指向）", 0.20)
     for lat in (30.36, 31.64):
         axes[1].axhline(lat, color="0.35", lw=0.8, ls=(0, (4, 3)))
-    axes[1].plot([107.4, 107.4], [28.5, 33.4], color="0.35", lw=1.0)
-    axes[1].annotate("走廊 107.4°E", (107.4, 33.4), textcoords="offset points",
+    axes[1].plot([107.4, 107.4], [28.28, 33.66], color="0.35", lw=1.0)
+    axes[1].annotate("走廊 107.4°E", (107.4, 33.66), textcoords="offset points",
                      xytext=(-54, 2), fontsize=9, color="0.3")
     axes[1].annotate("共视 142 km", (107.4, 31.0), textcoords="offset points",
                      xytext=(8, -3), fontsize=8.5, color="0.3")
-    axes[1].text(111.6, 32.7, "仅 R1 覆盖", fontsize=9, color=C_BLUE, ha="center")
-    axes[1].text(111.6, 29.4, "仅 R2 覆盖", fontsize=9, color=C_GREEN, ha="center")
+    axes[1].text(111.6, 32.7, "仅链路 1 覆盖", fontsize=9, color=C_BLUE, ha="center")
+    axes[1].text(111.6, 29.4, "仅链路 2 覆盖", fontsize=9, color=C_GREEN, ha="center")
     axes[1].set_xlim(84, 114)
     axes[1].set_ylim(27, 35)
 
     fig.tight_layout()
-    fig.savefig(os.path.join(OUT, "fig2_1_layout.png"), dpi=200, facecolor="white")
+    fig.subplots_adjust(bottom=0.20)
+    fig.savefig(os.path.join(OUT, "fig2_1_layout.png"), dpi=220, facecolor="white")
     plt.close(fig)
     print("  -> fig2_1_layout.png")
 
@@ -270,18 +279,18 @@ def fig2_4(rows):
                 n_only2 += 1
             else:
                 n_none += 1
-    ax.text(106.0, 35.2, "R1 覆盖带（北）", color=C_BLUE, fontsize=9.5)
-    ax.text(106.0, 26.4, "R2 覆盖带（南）", color=C_GREEN, fontsize=9.5)
+    ax.text(106.0, 35.2, "链路 1 覆盖带（北）", color=C_BLUE, fontsize=9.5)
+    ax.text(106.0, 26.4, "链路 2 覆盖带（南）", color=C_GREEN, fontsize=9.5)
     ax.set_xlim(103, 114)
     ax.set_ylim(25, 36)
     ax.set_xlabel("经度 / °E")
     ax.set_ylabel("纬度 / °N")
     ax.grid(ls=":", color="0.9")
-    ax.set_title("航迹点按覆盖状态着色：蓝仅 R1、绿仅 R2、紫两站共视", fontsize=10.5)
+    ax.set_title("航迹点按覆盖状态着色：蓝仅链路 1、绿仅链路 2、紫双源共视", fontsize=10.5)
     fig.tight_layout()
-    fig.savefig(os.path.join(OUT, "fig2_4_tracks.png"), dpi=200, facecolor="white")
+    fig.savefig(os.path.join(OUT, "fig2_4_tracks.png"), dpi=220, facecolor="white")
     plt.close(fig)
-    print("  -> fig2_4_tracks.png  (仅R1 %d / 仅R2 %d / 共视 %d / 视场外 %d)"
+    print("  -> fig2_4_tracks.png  (仅链路1 %d / 仅链路2 %d / 共视 %d / 视场外 %d)"
           % (n_only1, n_only2, n_both, n_none))
 
 

@@ -39,10 +39,10 @@ def main():
     n_r2_tot = n_r2_only + n_both
     assert n_out + n_union == len(rows) and n_union > 0
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.2), gridspec_kw={"width_ratios": [1.05, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.5), gridspec_kw={"width_ratios": [1.05, 1.0]})
 
-    # (a) 有效覆盖区内部三类构成（配色与图2-4一致：蓝仅R1、绿仅R2、紫共视）
-    labels_a = ["仅 R1 可见", "仅 R2 可见", "两站同时可见"]
+    # (a) 有效覆盖区内部三类构成（配色与图2-4一致：蓝仅链路1、绿仅链路2、紫共视）
+    labels_a = ["仅链路 1 可见", "仅链路 2 可见", "双源同时可见"]
     vals_a = [n_r1_only, n_r2_only, n_both]
     colors_a = ["#2471a3", "#1e8449", "#7d3c98"]
     bars_a = ax1.bar(labels_a, vals_a, color=colors_a, edgecolor="#222222", linewidth=0.8, width=0.52)
@@ -51,13 +51,14 @@ def main():
                  f"{val:,}\n({val / n_union:.1%})", ha="center", va="bottom", fontsize=9.8)
     ax1.set_ylim(0, max(vals_a) * 1.28)
     ax1.set_ylabel("有效目标帧数（30 s / 帧）")
-    ax1.set_title(f"(a) 有效覆盖区构成（合计 {n_union:,} 帧）", fontsize=11, pad=8)
+    ax1.text(0.5, -0.18, f"(a) 有效覆盖区构成（合计 {n_union:,} 帧）",
+             transform=ax1.transAxes, ha="center", va="top", fontsize=11)
     ax1.spines[["top", "right"]].set_visible(False)
     ax1.yaxis.grid(True, linestyle=":", alpha=0.5)
     ax1.set_axisbelow(True)
 
-    # (b) 单站覆盖 vs 双站互补并集覆盖
-    labels_b = ["R1 单站", "R2 单站", "双站并集"]
+    # (b) 单链路覆盖 vs 双源互补并集覆盖
+    labels_b = ["链路 1 单源", "链路 2 单源", "双源并集"]
     vals_b = [n_r1_tot, n_r2_tot, n_union]
     colors_b = ["#5499c7", "#52be80", "#2c3e50"]
     bars_b = ax2.bar(labels_b, vals_b, color=colors_b, edgecolor="#222222", linewidth=0.8, width=0.52)
@@ -67,17 +68,19 @@ def main():
         else:
             gain_r1 = (n_union - n_r1_tot) / n_r1_tot
             gain_r2 = (n_union - n_r2_tot) / n_r2_tot
-            txt = f"{val:,}\n(较 R1 +{gain_r1:.1%} / 较 R2 +{gain_r2:.1%})"
+            txt = f"{val:,}\n(较链路 1 +{gain_r1:.1%} / 较链路 2 +{gain_r2:.1%})"
         ax2.text(bar.get_x() + bar.get_width() / 2, val + n_union * 0.015,
                  txt, ha="center", va="bottom", fontsize=9.4)
     ax2.set_ylim(0, n_union * 1.26)
     ax2.set_ylabel("覆盖目标帧数（30 s / 帧）")
-    ax2.set_title("(b) 单站覆盖与双站并集覆盖对比", fontsize=11, pad=8)
+    ax2.text(0.5, -0.18, "(b) 单源覆盖与双源并集覆盖对比",
+             transform=ax2.transAxes, ha="center", va="top", fontsize=11)
     ax2.spines[["top", "right"]].set_visible(False)
     ax2.yaxis.grid(True, linestyle=":", alpha=0.5)
     ax2.set_axisbelow(True)
 
     fig.tight_layout(w_pad=2.4)
+    fig.subplots_adjust(bottom=0.19)
     OUT.mkdir(exist_ok=True)
     fig.savefig(OUT / "fig2_3_density.png", dpi=220, facecolor="white")
     plt.close(fig)

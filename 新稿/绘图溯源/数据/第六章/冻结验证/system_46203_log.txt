@@ -1,38 +1,40 @@
 场景 adsb_ns_all：63 条航迹，2033 帧（dt=30s）
-  配准[mle3] 命中缓存 474c8620
-  虚高已反馈到反演/滤波: R1=319.9km, R2=321.8km (真值 320km)
-R1 偏差估计: dr=19922m, da=-2.98deg (真实: 20000m, -3.00deg)
-R2 偏差估计: dr=-17272m, da=3.53deg (真实: -15000m, 3.50deg)
+  配准[mle3] R1: h=319.5km dR=20.51km dth=-2.975deg (真值 h=320km dR=20.0km dth=-3.00deg)
+  配准[mle3] R2: h=321.5km dR=-16.92km dth=3.524deg (真值 h=320km dR=-15.0km dth=3.50deg)
+  配准[mle3] 已写入缓存 00b8b198
+  虚高已反馈到反演/滤波: R1=319.5km, R2=321.5km (真值 320km)
+R1 偏差估计: dr=20513m, da=-2.97deg (真实: 20000m, -3.00deg)
+R2 偏差估计: dr=-16919m, da=3.52deg (真实: -15000m, 3.50deg)
 
 ========== PAPER METRICS (online): adsb_ns_all ==========
 targets=63  frames=2033
 
 [1] RMSE (km)
-  R1_only   n= 3167  rms= 18.112
-  R2_only   n= 3377  rms= 23.449
-  SCC       n= 1134  rms= 14.506
+  R1_only   n= 3167  rms= 18.016
+  R2_only   n= 3383  rms= 25.516
+  SCC       n=  914  rms= 14.017
 
 [2] TRACK LENGTH (frames)
   R1: total=61  real=61 (mean=53.1)  false=0
-  R2: total=57  real=57 (mean=59.9)  false=0
-  系统航迹: 目标 59，比值均值 1.275 中位 1.317，延长 49 缩短 2
+  R2: total=57  real=57 (mean=60.0)  false=0
+  系统航迹: 目标 59，比值均值 1.283 中位 1.310，延长 47 缩短 4
 
 [3] MATCHING
-  pairs=55  correct=54  wrong=1  missed=9  precision=98.2%  recall=85.7%
+  pairs=53  correct=53  wrong=0  missed=10  precision=100.0%  recall=84.1%
 
 [4] FALSE TRACK RATE
   R1=0.0%  R2=0.0%
 
 [5] FUSION COVERAGE
-  both=1159  R1_only=2441  R2_only=2026  coverage=20.6%
+  both=935  R1_only=2675  R2_only=2243  coverage=16.0%
 
 [6] COMMON-FRAME RMSE (fair comparison)
-  n=1099  R1=16.175  R2=25.898  fused=13.387  gain_vs_best_single=17.2%
+  n=914  R1=15.572  R2=22.834  fused=14.017  gain_vs_best_single=10.0%
 
 [7] CONSISTENCY / LIMITS
-  NEES: R1=2.24  R2=2.13   [consistent ~2]
-  rho(R1,R2)=+0.182
-  theoretical: indep=13.719  optimal(rho)=14.752  actual=13.387
+  NEES: R1=2.23  R2=2.49   [consistent ~2]
+  rho(R1,R2)=+0.272
+  theoretical: indep=12.865  optimal(rho)=14.324  actual=14.017
 ====================================================
 
 主链路完成：2033 帧

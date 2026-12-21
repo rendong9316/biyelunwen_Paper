@@ -55,50 +55,93 @@ INNER_INFO = [
     ("学      校", "哈尔滨工业大学"),
 ]
 
-CN_ABSTRACT = (
-    "短波外辐射源雷达借助非合作照射源实现超视距探测，但低精度量测、长采样间隔与频繁漏检"
-    "制约着双照射源协同跟踪。本文基于实测民航ADS-B航迹构建数据驱动场景，围绕时空基准统一、"
-    "有限共视在线关联与融合收益边界三个关键问题展开研究。首先，建立短波双基地量测模型，提出"
-    "将等效虚高、时基距离偏置与方位偏差联合估计的三参数配准方法，Fisher信息矩阵分析给出参数"
-    "可分离条件，ADS-B转弯航迹配准将逐点定位误差由93.1 km降至31.5 km。其次，提出有界自适应"
-    "交互式多模型滤波方法BA-IMM，采用物理标定五锚点、连续时间生成元转移与单侧有界协方差膨胀，"
-    "50种子实验将两站位置RMSE降至15.51 km与21.71 km，95%误差椭圆覆盖率达93.1%与94.3%。"
-    "再次，提出四维联合似然全局在线关联方法JLGA，通过速度正则化似然比、折扣证据累积与二分图"
-    "指派抑制跨航路误关联，四类场景50种子实验在高歧义条件下将误关联数降至0.00、0.00与0.62对。"
-    "最后，建立无反馈分布式航迹融合误差模型，给出逆方差加权非负收益边界，系统比较SCC、BC、CI、"
-    "FCI四种典型融合方法，在低中度相关天波体制下SCC精度最优（RMSE 13.20 km，增益16.63%），"
-    "FCI可作为偏保守稳健备选；63段ADS-B覆盖互补全链路验证取得1.269的实际航迹长度比，"
-    "界定了共视融合精度收益与单源接力持续跟踪收益的独立评价口径。"
-)
+CN_ABSTRACT = [
+    (
+        "天波传播模式下的短波双照射源外辐射源雷达利用非合作短波信号与共用接收站实现超视距目标监视，"
+        "但电离层传播失配、低量测精度、长采样周期与频繁漏检严重制约了双照射源协同跟踪性能。"
+        "本文基于“双发单收”体制，结合实测民航自动相关监视广播（ADS-B）航迹数据，"
+        "建立天波双基地量测模型与近共视、覆盖互补两类数据驱动仿真场景，围绕时空配准、单源机动滤波、"
+        "跨照射源覆盖区航迹关联与分布式航迹融合四个核心环节展开系统研究。"
+    ),
+    (
+        "针对电离层等效虚高失配与设备系统偏差相互耦合的问题，建立包含等效虚高、同步距离偏置与方位偏差的"
+        "三参数联合标定模型，采用多航迹加权最大似然估计实现双照射源链路的时空配准与位置重解算，"
+        "并基于 Fisher 信息矩阵推导参数可辨识条件与估计方差下界。仿真验证表明，联合标定能够有效消除"
+        "传播模型失配与系统偏差引起的定位偏移，并证实标校参考航迹的距离跨度对解除参数耦合具有关键作用。"
+    ),
+    (
+        "针对天波传播模式下短波外辐射源雷达观测精度低、漏检频繁及目标巡航机动变化的特点，"
+        "在交互式多模型无迹卡尔曼滤波（IMM-UKF）框架下提出有界自适应交互式多模型滤波算法（BA-IMM）。"
+        "该方法在模型交互层结合民航运动先验引入五锚点网格、连续时间生成元转移矩阵与置信收缩期望模态，"
+        "在子滤波器更新层引入基于后验二阶残差矩的单侧有界标量预测协方差膨胀。多种子对比与消融实验表明，"
+        "所提方法在全帧定位精度、漏检外推能力与协方差一致性方面均优于多种典型对比算法。"
+    ),
+    (
+        "针对双照射源局部航迹在有限共视窗口与密集多目标条件下难以可靠匹配的问题，"
+        "提出四维联合似然全局航迹关联方法（JLGA）。该方法利用速度正则化四维联合似然比刻画位置与速度耦合信息，"
+        "结合折扣证据累积、正证据二分图全局一对一指派与竞争裕度双门限准则，将第二源接入与互补单源合并统一管理。"
+        "常规走廊、邻近平行航路、共视带密集交汇及高并发走廊四类场景的多种子实验表明，"
+        "该方法在稀疏与高歧义条件下均能显著抑制误关联并降低加权关联代价。"
+    ),
+    (
+        "针对双照射源局部航迹估计误差相关的问题，建立无反馈分布式航迹融合误差模型与逆方差加权非负收益边界，"
+        "系统比较简单凸组合（SCC）、近似 Bar-Shalom–Campo（BC）、协方差交叉（CI）与快速协方差交叉（FCI）"
+        "四种典型融合方法在精度与协方差一致性方面的特点。仿真结果表明，在本文设定的低中度相关观测条件下，"
+        "SCC 综合融合性能最优，FCI 具有较好的保守稳健性；覆盖互补场景下的全链路验证进一步证实了系统在"
+        "双源共视阶段的融合精度收益以及在单源交替覆盖阶段的持续跟踪能力。"
+    ),
+]
 CN_KEYWORDS = "短波外辐射源雷达；双照射源；时空配准；交互式多模型；航迹关联；分布式融合"
 
-EN_ABSTRACT = (
-    "High-frequency (HF) over-the-horizon radar exploiting non-cooperative illuminators enables "
-    "long-range surveillance, yet low-accuracy measurements, long sampling intervals and frequent "
-    "missed detections severely constrain dual-illuminator cooperative tracking. Driven by real "
-    "civil aviation ADS-B tracks, this thesis establishes a data-driven simulation scenario and "
-    "addresses three key issues: the unification of spatio-temporal references, online track "
-    "association under limited common coverage, and distributed track fusion under correlated errors. "
-    "First, a short-wave bistatic measurement model is established, and a three-parameter joint "
-    "registration method is proposed that jointly estimates the equivalent virtual height, the "
-    "time-base range bias and the azimuth bias. Fisher information analysis derives the parameter "
-    "separability condition, and the ADS-B turning-track experiment reduces the point-wise "
-    "positioning error from 93.1 km to 31.5 km. Second, a bounded adaptive interacting multiple "
-    "model filter (BA-IMM) is proposed, employing physically calibrated five anchors, continuous-time "
-    "generator transition and one-sided bounded covariance inflation. Fifty-seed experiments reduce "
-    "the position RMSE of the two stations to 15.51 km and 21.71 km, with 95% error-ellipse coverage "
-    "of 93.1% and 94.3%. Third, a four-dimensional joint-likelihood global online association (JLGA) "
-    "method is developed, which suppresses cross-route false associations via velocity-regularized "
-    "likelihood ratio, discounted evidence accumulation and bipartite global assignment. In four "
-    "scenarios over 50 seeds, JLGA reduces the numbers of false associations to 0.00, 0.00 and 0.62 "
-    "pairs under high-ambiguity conditions. Finally, a unified error model for feedback-free "
-    "distributed track fusion is established, yielding the non-negative benefit boundary of "
-    "inverse-variance weighting. Four representative methods (SCC, BC, CI and FCI) are systematically "
-    "analyzed and compared: SCC achieves the best accuracy (RMSE 13.20 km, gain 16.63%), while FCI "
-    "serves as a conservative robust alternative. A 63-segment ADS-B coverage-complementary full-chain "
-    "validation achieves an actual track-length ratio of 1.269, separating the evaluation criteria for "
-    "common-view fusion accuracy and single-source relay tracking endurance."
-)
+EN_ABSTRACT = [
+    (
+        "High-frequency (HF) dual-illuminator passive radar operating in skywave propagation mode exploits "
+        "non-cooperative illuminators and a shared receiver station for over-the-horizon surveillance. "
+        "However, ionospheric propagation mismatch, low measurement accuracy, long sampling intervals, and "
+        "frequent missed detections severely constrain cooperative tracking. Based on a dual-transmitter "
+        "single-receiver architecture and real civil aviation ADS-B tracks, this thesis establishes skywave "
+        "bistatic measurement models and data-driven near-co-visible and coverage-complementary scenarios, "
+        "conducting systematic research on spatio-temporal registration, single-source maneuvering filtering, "
+        "cross-illuminator track association, and distributed track fusion."
+    ),
+    (
+        "To resolve the coupling between ionospheric equivalent virtual height mismatch and systematic "
+        "sensor biases, a three-parameter joint calibration model incorporating virtual height, range zero "
+        "bias, and azimuth bias is formulated. Weighted maximum likelihood estimation across multiple "
+        "reference tracks is employed for parameter inversion and position re-calculation, while Fisher "
+        "information matrix analysis derives the identifiability condition and Cramér–Rao lower bounds. "
+        "Simulations verify that joint calibration effectively eliminates systematic positioning offsets "
+        "and that reference-track range diversity is essential for decoupling virtual height from range bias."
+    ),
+    (
+        "To cope with coarse measurements, intermittent detections, and cruise maneuvers in skywave passive "
+        "radar, a bounded adaptive interacting multiple model filter (BA-IMM) is proposed within the IMM-UKF "
+        "framework. At the model interaction level, a physically calibrated five-anchor grid, a continuous-time "
+        "Markov generator transition matrix, and a confidence-shrunk expected mode are introduced; at the "
+        "sub-filter update level, one-sided bounded scalar predictive covariance inflation based on posterior "
+        "second-order residual moments is adopted. Multi-seed comparisons and ablation studies demonstrate "
+        "consistent improvements in positioning accuracy, coasting performance, and covariance consistency."
+    ),
+    (
+        "To achieve reliable track matching under limited common-view durations and dense multi-target "
+        "ambiguity, a four-dimensional joint-likelihood global association method (JLGA) is developed. It "
+        "constructs a velocity-regularized four-dimensional log-likelihood ratio and combines discounted "
+        "evidence accumulation, global bipartite one-to-one assignment on positive-evidence edges, and "
+        "competitive-margin dual thresholds under a unified track-management criterion. Multi-seed "
+        "evaluations across regular corridors, adjacent parallel routes, dense crossings, and high-concurrency "
+        "corridors show substantial reductions in false associations and weighted association cost."
+    ),
+    (
+        "To address correlated local estimation errors, a feedback-free distributed track fusion error model "
+        "and an analytical non-negative gain boundary for inverse-variance weighting are derived, followed by "
+        "a systematic comparison of simple convex combination (SCC), approximate Bar-Shalom–Campo (BC), "
+        "covariance intersection (CI), and fast covariance intersection (FCI). Results show that under "
+        "low-to-moderate error correlation, SCC achieves the best overall fusion performance while FCI offers "
+        "conservative robustness. Full-chain validation under coverage-complementary geometry further confirms "
+        "both accuracy gains in common-view segments and continuous tracking capability across alternating "
+        "single-source regions."
+    ),
+]
 EN_KEYWORDS = (
     "high-frequency over-the-horizon radar, dual illuminator, spatio-temporal registration, "
     "interacting multiple model, track association, distributed fusion"
@@ -759,7 +802,8 @@ def build_front_elements(h1_style_id):
                   align=WD_ALIGN_PARAGRAPH.CENTER, before=19.55, after=15.6)
     set_pstyle_id(p_abs, h1_style_id)
     p_abs.paragraph_format.page_break_before = False
-    add_p(f, CN_ABSTRACT, cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=2)
+    for para in (CN_ABSTRACT if isinstance(CN_ABSTRACT, (list, tuple)) else [CN_ABSTRACT]):
+        add_p(f, para, cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=2)
     add_p(f, "", size=12)
     p_kw = add_p(f, "", cn="宋体", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=0)
     set_hanging_chars(p_kw, chars=400, size_pt=12)
@@ -772,7 +816,8 @@ def build_front_elements(h1_style_id):
                    align=WD_ALIGN_PARAGRAPH.CENTER, before=19.55, after=15.6)
     set_pstyle_id(p_eabs, h1_style_id)
     p_eabs.paragraph_format.page_break_before = False
-    add_p(f, EN_ABSTRACT, en="Times New Roman", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=2)
+    for para in (EN_ABSTRACT if isinstance(EN_ABSTRACT, (list, tuple)) else [EN_ABSTRACT]):
+        add_p(f, para, en="Times New Roman", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=2)
     add_p(f, "", size=12)
     p_ekw = add_p(f, "", en="Times New Roman", size=12, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=0)
     set_hanging_chars(p_ekw, chars=450, size_pt=12)

@@ -25,48 +25,51 @@ def save(fig, name):
 
 
 def workflow():
-    fig, ax = plt.subplots(figsize=(9, 4.7))
-    ax.set(xlim=(0, 10), ylim=(0, 5)); ax.axis('off')
-    nodes = [(0.3, 3.5, 2.5, .85, '已匹配参考航迹\n位置、时刻与链路观测'),
-             (3.75, 3.5, 2.5, .85, '建立参数化观测模型\n虚高、距离偏置、方位偏差'),
-             (7.2, 3.5, 2.5, .85, '多航迹加权参数估计\n检查收敛与可辨识性'),
-             (7.2, .9, 2.5, .85, '校正观测并更新虚高\n双基地位置重新解算'),
-             (3.75, .9, 2.5, .85, '局部航迹状态与协方差\n对齐至统一比较时刻'),
-             (.3, .9, 2.5, .85, '站间关联与状态融合\n校正后的公共空间基准')]
+    fig, ax = plt.subplots(figsize=(9.2, 4.6))
+    ax.set(xlim=(0, 10), ylim=(0, 5.1)); ax.axis('off')
+    nodes = [(0.2, 3.45, 2.75, 1.05, '已匹配参考航迹\n位置、时刻与链路观测'),
+             (3.62, 3.45, 2.75, 1.05, '建立参数化观测模型\n虚高、距离偏置、方位偏差'),
+             (7.05, 3.45, 2.75, 1.05, '多航迹加权参数估计\n检查收敛与可辨识性'),
+             (7.05, 0.95, 2.75, 1.05, '校正观测并更新虚高\n双基地位置重新解算'),
+             (3.62, 0.95, 2.75, 1.05, '局部航迹状态与协方差\n对齐至统一比较时刻'),
+             (0.2, 0.95, 2.75, 1.05, '跨源关联与状态融合\n校正后的公共空间基准')]
     for x, y, w, h, label in nodes:
-        ax.add_patch(Rectangle((x, y), w, h, facecolor='white', edgecolor='black', lw=1.1))
-        ax.text(x + w/2, y + h/2, label, ha='center', va='center', fontsize=11)
-    for start, end in [((2.8,3.925),(3.75,3.925)),((6.25,3.925),(7.2,3.925)),
-        ((8.45,3.5),(8.45,1.75)),((7.2,1.325),(6.25,1.325)),((3.75,1.325),(2.8,1.325))]:
-        ax.annotate('',xy=end,xytext=start,arrowprops={'arrowstyle':'->','color':'black','lw':1.2})
-    ax.text(4.9, 2.65, '同一链路共享参数，两条链路分别估计', ha='center', fontsize=11)
-    ax.text(4.9, .35, '标校参考用于估计；独立待测航迹的参考位置仅用于评价', ha='center', fontsize=10)
+        ax.add_patch(Rectangle((x, y), w, h, facecolor='white', edgecolor='black', lw=1.2))
+        ax.text(x + w/2, y + h/2, label, ha='center', va='center', fontsize=13.5)
+    for start, end in [((2.95,3.975),(3.62,3.975)),((6.37,3.975),(7.05,3.975)),
+        ((8.425,3.45),(8.425,2.0)),((7.05,1.475),(6.37,1.475)),((3.62,1.475),(2.95,1.475))]:
+        ax.annotate('',xy=end,xytext=start,arrowprops={'arrowstyle':'->','color':'black','lw':1.4})
+    ax.text(5.0, 2.72, '同一链路共享参数，两条链路分别估计', ha='center', fontsize=13)
+    ax.text(5.0, 0.35, '标校参考用于估计；独立待测航迹的参考位置仅用于评价', ha='center', fontsize=12)
     fig.tight_layout()
     save(fig, 'fig3_registration_flow.png')
 
 
 def information():
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), layout='constrained')
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.5))
     cv = np.linspace(.025, .3, 300)
     alpha = np.sqrt(1+cv**2)/cv
     axes[0].plot(cv, alpha, color='black', lw=1.7)
-    axes[0].set(xlabel='灵敏度变异系数', ylabel='距离偏置标准差的几何放大因子',
-                title='（a）几何变化影响参数分离')
+    axes[0].set(xlabel='灵敏度变异系数', ylabel='距离偏置标准差的几何放大因子')
+    axes[0].text(0.5, -0.22, '(a) 几何变化影响参数分离', transform=axes[0].transAxes, ha='center', va='top', fontsize=11)
     n = np.geomspace(100, 10000, 150)
     for v, style, col in [(.05,':','0.5'),(.12,'--',BLUE),(.22,'-', 'black')]:
         axes[1].plot(n, 10 / np.sqrt(n) * np.sqrt(1+v*v)/v, style, color=col,
                      lw=1.7, label=f'变异系数 {v:.2f}')
     axes[1].set(xscale='log', yscale='log', xlabel='独立观测样本数',
-        ylabel='距离偏置标准差下界 / km', title='（b）相同噪声下的样本积累效应')
+        ylabel='距离偏置标准差下界 / km')
+    axes[1].text(0.5, -0.22, '(b) 相同噪声下的样本积累效应', transform=axes[1].transAxes, ha='center', va='top', fontsize=11)
     axes[1].legend(frameon=False)
     axes[1].text(.97, .95, '距离噪声标准差：10 km', transform=axes[1].transAxes,ha='right',va='top',fontsize=10)
     for ax in axes:
         ax.grid(ls=':', color='.85')
+    fig.tight_layout()
+    fig.subplots_adjust(bottom=0.22)
     save(fig, 'fig3_1_crlb_vs_n.png')
 
 
 def sensitivity():
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), layout='constrained')
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.5))
     rho = np.linspace(300, 1900, 300)
     baseline = 380.0
     for h, style, color, width in [(280, ':', '0.55', 1.3), (300, '-', 'black', 1.8),
@@ -77,10 +80,10 @@ def sensitivity():
         axes[0].plot(rho, equal, style, color=color, lw=width, label=f'h = {h} km')
         axes[1].plot(rho, extended, style, color=color, lw=width, label=f'h = {h} km')
     axes[0].set(xlabel=r'地面距离 $\rho_0=\rho_1$ / km',
-                ylabel=r'$\partial R_g/\partial h$',
-                title='（a）两段地面距离相等')
-    axes[1].set(xlabel=r'目标至接收站距离 $\rho_1$ / km',
-                title='（b）目标位于基线延长线')
+                ylabel=r'$\partial R_g/\partial h$')
+    axes[0].text(0.5, -0.22, '(a) 两段地面距离相等', transform=axes[0].transAxes, ha='center', va='top', fontsize=11)
+    axes[1].set(xlabel=r'目标至接收站距离 $\rho_1$ / km')
+    axes[1].text(0.5, -0.22, '(b) 目标位于基线延长线', transform=axes[1].transAxes, ha='center', va='top', fontsize=11)
     axes[1].text(.97, .95, r'$\rho_0=\rho_1+380$ km', transform=axes[1].transAxes,
                  ha='right', va='top', fontsize=10)
     for ax in axes:
@@ -91,6 +94,8 @@ def sensitivity():
         axes[0].annotate(label, (x, y), xytext=(dx, dy), textcoords='offset points', fontsize=9)
     axes[1].plot([300], [3.11], 'o', ms=4, color='black')
     axes[1].annotate('3.11', (300, 3.11), xytext=(6, 8), textcoords='offset points', fontsize=9)
+    fig.tight_layout()
+    fig.subplots_adjust(bottom=0.22)
     save(fig, 'fig3_sensitivity.png')
 
 
@@ -113,7 +118,7 @@ def turning():
         k = len(table)//2
         ax.annotate('',xy=(tx.iloc[k+2],ty.iloc[k+2]),xytext=(tx.iloc[k-2],ty.iloc[k-2]),
                     arrowprops={'arrowstyle':'->','color':'black','lw':1.8})
-        ax.set_title(title)
+        ax.text(0.5, -0.15, title.replace('（', '(').replace('）', ')'), transform=ax.transAxes, ha='center', va='top', fontsize=11)
         ax.set_xlabel('相对起点的东向距离 / km')
         ax.set_aspect('equal', adjustable='box')
         ax.grid(ls=':', color='.85')

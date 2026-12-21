@@ -8,8 +8,8 @@ targets=1  frames=129
 
 [1] RMSE (km)
   R1_only   n=   50  rms= 12.039
-  R2_only   n=   47  rms= 23.075
-  SCC       n=   14  rms=  8.436
+  R2_only   n=   47  rms= 23.671
+  SCC       n=   14  rms=  8.405
 
 [2] TRACK LENGTH (frames)
   R1: total=1  real=1 (mean=50.0)  false=0
@@ -26,12 +26,12 @@ targets=1  frames=129
   both=14  R1_only=39  R2_only=33  coverage=16.3%
 
 [6] COMMON-FRAME RMSE (fair comparison)
-  n=14  R1=17.810  R2=5.810  fused=8.436  gain_vs_best_single=-45.2%
+  n=14  R1=17.810  R2=5.881  fused=8.405  gain_vs_best_single=-42.9%
 
 [7] CONSISTENCY / LIMITS
-  NEES: R1=2.01  R2=1.53   [consistent ~2]
-  rho(R1,R2)=-0.527
-  theoretical: indep=5.523  optimal(rho)=4.099  actual=8.436
+  NEES: R1=2.01  R2=1.58   [consistent ~2]
+  rho(R1,R2)=-0.519
+  theoretical: indep=5.584  optimal(rho)=4.172  actual=8.405
 ====================================================
 
 主链路完成：129 帧

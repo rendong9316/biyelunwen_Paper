@@ -7,14 +7,14 @@ R2 偏差估计: dr=0m, da=0.00deg (真实: 0m, 0.00deg)
 targets=1  frames=129
 
 [1] RMSE (km)
-  R1_only   n=   48  rms= 26.634
-  R2_only   n=   53  rms= 26.382
-  SCC       n=    8  rms= 25.101
+  R1_only   n=   48  rms= 25.891
+  R2_only   n=   54  rms= 24.813
+  SCC       n=    9  rms= 23.068
 
 [2] TRACK LENGTH (frames)
   R1: total=1  real=1 (mean=48.0)  false=0
-  R2: total=1  real=1 (mean=53.0)  false=0
-  系统航迹: 目标 1，比值均值 1.566 中位 1.566，延长 1 缩短 0
+  R2: total=1  real=1 (mean=54.0)  false=0
+  系统航迹: 目标 1，比值均值 1.537 中位 1.537，延长 1 缩短 0
 
 [3] MATCHING
   pairs=1  correct=1  wrong=0  missed=0  precision=100.0%  recall=100.0%
@@ -23,15 +23,15 @@ targets=1  frames=129
   R1=0.0%  R2=0.0%
 
 [5] FUSION COVERAGE
-  both=8  R1_only=45  R2_only=45  coverage=8.2%
+  both=9  R1_only=45  R2_only=45  coverage=9.1%
 
 [6] COMMON-FRAME RMSE (fair comparison)
-  n=8  R1=40.070  R2=12.333  fused=25.101  gain_vs_best_single=-103.5%
+  n=9  R1=37.309  R2=6.666  fused=23.068  gain_vs_best_single=-246.1%
 
 [7] CONSISTENCY / LIMITS
-  NEES: R1=4.51  R2=1.70   [consistent ~2]
+  NEES: R1=4.15  R2=1.31   [consistent ~2]
   rho(R1,R2)=NaN
-  theoretical: indep=NaN  optimal(rho)=NaN  actual=25.101
+  theoretical: indep=NaN  optimal(rho)=NaN  actual=23.068
 ====================================================
 
 主链路完成：129 帧

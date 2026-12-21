@@ -1,2 +1,2 @@
 target,geometry_r1,geometry_r2,geometry_union,geometry_overlap,system_longest,local_r1_longest,local_r2_longest,track_ratio,union_realization
-1,57,59,92,24,87,53,61,1.42622950819672,0.945652173913043
+1,57,59,94,22,88,53,59,1.49152542372881,0.936170212765957

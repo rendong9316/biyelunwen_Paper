@@ -40,13 +40,13 @@ def fig6_1():
                 label=f"k={k:g}，边界 rho={min(limit, 1):.2f}")
         if limit <= 1:
             ax.plot(limit, 1, marker="o", ms=4, color="black")
-    ax.axhline(1, color="0.45", ls="--", lw=1.0, label="与较优单站方差相等")
+    ax.axhline(1, color="0.45", ls="--", lw=1.0, label="与较优单源方差相等")
     ax.fill_between(rho, 0.5, 1, color="0.92", zorder=0)
     ax.text(0.97, 0.63, "融合方差较小区域", ha="right", color="0.25")
     ax.set(xlim=(0, 1), ylim=(0.5, 1.5),
-           xlabel="两站误差相关系数 rho（理论模型）",
-           ylabel="融合方差 / 较优单站方差",
-           title="误差相关性与两站精度差异共同限定融合有效范围")
+           xlabel="双链路误差相关系数 rho（理论模型）",
+           ylabel="融合方差 / 较优单源方差",
+           title="误差相关性与双链路精度差异共同限定融合有效范围")
     ax.grid(ls=":", color="0.86")
     ax.legend(frameon=False, fontsize=8.5, loc="upper left")
     fig.tight_layout()
@@ -118,8 +118,8 @@ def fig6_4():
     ax.set_yticks(y, labels)
     ax.invert_yaxis()
     ax.set_xlim(0.95, 1.85)
-    ax.set_xlabel("帧数 / 较长单站几何覆盖帧数（统一分母）")
-    ax.set_title("同一覆盖时间窗内的系统有效输出与几何并集（每工况50种子）")
+    ax.set_xlabel("帧数 / 较长单源几何覆盖帧数（统一分母）")
+    ax.set_title("同一覆盖时间窗内的系统有效输出与几何并集（每场景50种子）")
     ax.grid(axis="x", ls=":", color="0.86")
     ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(0,1.0), fontsize=8.5)
     fig.tight_layout()

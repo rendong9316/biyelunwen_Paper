@@ -52,8 +52,8 @@ def mean_ci(vals):
     return m, half
 
 
-fig, axes = plt.subplots(1, 2, figsize=(5.71, 3.10), dpi=600)  # 14.5 cm 版心宽
-fig.subplots_adjust(left=0.088, right=0.985, top=0.895, bottom=0.155, wspace=0.30)
+fig, axes = plt.subplots(1, 2, figsize=(5.71, 3.35), dpi=600)  # 14.5 cm 版心宽
+fig.subplots_adjust(left=0.088, right=0.985, top=0.955, bottom=0.245, wspace=0.30)
 
 panels = [
     (axes[0], "gain_pct", "融合增益 / %", "(a) 融合增益随虚高失配的衰减", (0.0, 17.0)),
@@ -77,7 +77,7 @@ for ax, key, ylab, title, ylim in panels:
     ax.set_xticks(DS)
     ax.set_xlabel("虚高标称失配 d / km", fontsize=9.3)
     ax.set_ylabel(ylab, fontsize=9.3)
-    ax.set_title(title, fontsize=9.8, pad=5)
+    ax.text(0.5, -0.27, title, transform=ax.transAxes, ha="center", va="top", fontsize=9.6)
     ax.grid(axis="y", color="#DCDCDC", ls="--", lw=0.5, alpha=0.8)
     ax.set_axisbelow(True)
     ax.spines["top"].set_visible(False)

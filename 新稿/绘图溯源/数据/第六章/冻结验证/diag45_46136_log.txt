@@ -8,13 +8,13 @@ targets=1  frames=84
 
 [1] RMSE (km)
   R1_only   n=   33  rms= 22.926
-  R2_only   n=   67  rms= 18.371
-  SCC       n=   27  rms=  9.503
+  R2_only   n=   65  rms= 19.034
+  SCC       n=   25  rms=  9.914
 
 [2] TRACK LENGTH (frames)
   R1: total=1  real=1 (mean=33.0)  false=0
-  R2: total=1  real=1 (mean=67.0)  false=0
-  系统航迹: 目标 1，比值均值 1.015 中位 1.015，延长 1 缩短 0
+  R2: total=1  real=1 (mean=65.0)  false=0
+  系统航迹: 目标 1，比值均值 1.046 中位 1.046，延长 1 缩短 0
 
 [3] MATCHING
   pairs=1  correct=1  wrong=0  missed=0  precision=100.0%  recall=100.0%
@@ -23,15 +23,15 @@ targets=1  frames=84
   R1=0.0%  R2=0.0%
 
 [5] FUSION COVERAGE
-  both=27  R1_only=1  R2_only=40  coverage=39.7%
+  both=25  R1_only=3  R2_only=40  coverage=36.8%
 
 [6] COMMON-FRAME RMSE (fair comparison)
-  n=27  R1=22.558  R2=16.221  fused=9.503  gain_vs_best_single=41.4%
+  n=25  R1=23.320  R2=17.659  fused=9.914  gain_vs_best_single=43.9%
 
 [7] CONSISTENCY / LIMITS
-  NEES: R1=3.09  R2=2.19   [consistent ~2]
-  rho(R1,R2)=-0.385
-  theoretical: indep=13.170  optimal(rho)=10.401  actual=9.503
+  NEES: R1=3.09  R2=2.25   [consistent ~2]
+  rho(R1,R2)=-0.373
+  theoretical: indep=14.078  optimal(rho)=11.205  actual=9.914
 ====================================================
 
 主链路完成：84 帧

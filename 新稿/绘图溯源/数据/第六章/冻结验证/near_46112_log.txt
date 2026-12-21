@@ -8,7 +8,7 @@ targets=1  frames=129
 
 [1] RMSE (km)
   R1_only   n=   50  rms= 10.489
-  R2_only   n=   47  rms= 34.147
+  R2_only   n=   47  rms= 34.610
   SCC       n=    0  rms=    NaN
 
 [2] TRACK LENGTH (frames)
@@ -29,7 +29,7 @@ targets=1  frames=129
   n=0  R1=NaN  R2=NaN  fused=NaN  gain_vs_best_single=NaN%
 
 [7] CONSISTENCY / LIMITS
-  NEES: R1=1.44  R2=3.55   [consistent ~2]
+  NEES: R1=1.44  R2=3.58   [consistent ~2]
   rho(R1,R2)=NaN
   theoretical: indep=NaN  optimal(rho)=NaN  actual=NaN
 ====================================================
