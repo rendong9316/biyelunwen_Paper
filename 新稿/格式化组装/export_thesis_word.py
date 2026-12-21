@@ -242,19 +242,25 @@ def set_first_line_chars(p_or_style, chars=200, size_pt=12):
         ind.set(qn("w:firstLine"), "0")
 
 
-def set_hanging_chars(p, chars=200, size_pt=10.5):
+def set_hanging_chars(p, chars=200, size_pt=10.5, twips_override=None):
+    """设置纯悬挂缩进：首行绝对顶格（left - hanging == 0），折行悬挂对齐。
+    关键 OOXML 规则（配合 Normal 样式含 firstLineChars=200）：
+      1) 必须写 hangingChars + hanging，才能覆盖 Normal 样式的 firstLineChars=200；
+      2) 绝不写 leftChars，只写 left=tw，才能保证首行起点 left - hanging == 0（完全顶格）。
+    """
     pPr = p._p.get_or_add_pPr()
     ind = pPr.find(qn("w:ind"))
     if ind is None:
         ind = OxmlElement("w:ind")
         pPr.append(ind)
-    for k in ("firstLine", "firstLineChars"):
+    for k in ("firstLine", "firstLineChars", "leftChars", "hangingChars"):
         if ind.get(qn("w:" + k)) is not None:
             del ind.attrib[qn("w:" + k)]
-    tw = int(round(size_pt * 20 * chars / 100))
-    ind.set(qn("w:leftChars"), str(chars))
+    tw = int(twips_override) if twips_override is not None else int(round(size_pt * 20 * chars / 100))
+    # 东亚字符网格按 Normal(12pt = 240 twips/char) 换算 hangingChars
+    h_chars = int(round(tw / 2.4))
     ind.set(qn("w:left"), str(tw))
-    ind.set(qn("w:hangingChars"), str(chars))
+    ind.set(qn("w:hangingChars"), str(h_chars))
     ind.set(qn("w:hanging"), str(tw))
 
 
@@ -1078,12 +1084,12 @@ def build_back_elements(h1_style_id):
                   align=WD_ALIGN_PARAGRAPH.CENTER, before=19.55, after=15.6)
     set_pstyle_id(p_ach, h1_style_id)
     p_ach.paragraph_format.page_break_before = True
-    add_p(d, ACHIEVEMENT_HEADING, cn="黑体", size=12, bold=False,
-          align=WD_ALIGN_PARAGRAPH.LEFT, indent_chars=0, before=6, after=6)
+    add_p(d, ACHIEVEMENT_HEADING, cn="宋体", size=12, bold=True,
+          align=WD_ALIGN_PARAGRAPH.LEFT, indent_chars=0, before=5, after=5)
     for item in ACHIEVEMENT_ITEMS:
-        p_it = add_p(d, item, cn="宋体", size=10.5, bold=False,
+        p_it = add_p(d, item, cn="宋体", size=12, bold=False,
                      align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent_chars=0)
-        set_hanging_chars(p_it, chars=200, size_pt=10.5)
+        set_hanging_chars(p_it, chars=218, size_pt=12, twips_override=523)
 
     # 2. 哈尔滨工业大学本科综合设计（论文）\n原创性声明和使用权限（单段落软换行，目录中合为一行）
     p_decl = d.add_paragraph()
