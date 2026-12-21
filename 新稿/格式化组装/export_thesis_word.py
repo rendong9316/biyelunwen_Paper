@@ -909,9 +909,9 @@ def format_references(doc):
             pf.space_after = Pt(0)
             pf.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
             pf.line_spacing = 1.25
-            set_hanging_chars(p, chars=200, size_pt=10.5)
+            set_hanging_chars(p, chars=200, size_pt=12)
             for r in p.runs:
-                set_run_font(r, cn="宋体", en="Times New Roman", size=10.5, bold=False)
+                set_run_font(r, cn="宋体", en="Times New Roman", size=12, bold=False)
             n += 1
     return n
 
