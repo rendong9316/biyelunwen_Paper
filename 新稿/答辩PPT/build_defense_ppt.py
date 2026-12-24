@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-哈尔滨工业大学本科综合设计（论文）最终答辩 PPT 生成脚本（23 页详尽版，适配 18–20 分钟汇报）
+哈尔滨工业大学本科毕业论文答辩 PPT 生成脚本（23 页详尽版，适配 18–20 分钟汇报）
 论文题目：短波外辐射源双照射源航迹关联融合方法研究
-作者：任东（2023112696）  指导教师：耿钧 副教授  学院：未来技术学院
-视觉风格：纯白明亮底色 + 哈工大深蓝 (#0B2D5C) 主视觉 + 右上角高清深蓝校徽校名
+作者：任东（2023112696）  指导教师：耿钧
+视觉风格：纯白明亮底色 + 哈工大深蓝 (#0B2D5C) 主视觉，封面与结束页采用学术双栏版式
 """
 from pathlib import Path
 from PIL import Image
@@ -20,10 +20,8 @@ PPT_DIR = BASE_DIR / "答辩PPT"
 ASSETS = PPT_DIR / "assets"
 OUT_PPTX = PPT_DIR / "毕业论文答辩汇报-任东.pptx"
 
-LOGO_FULL = ASSETS / "hit_full_navy.png"
 LOGO_COMPACT = ASSETS / "hit_compact_navy.png"
-MOTTO_IMG = ASSETS / "hit_motto.png"
-BUILDING_WM = ASSETS / "hit_building_watermark.png"
+LOGO_WHITE = ASSETS / "hit_compact_white.png"
 
 # =============================================================================
 # 色彩体系（白色明亮基调 + 哈工大深蓝高阶视觉）
@@ -39,6 +37,10 @@ C_MUTED = RGBColor(0x52, 0x62, 0x7A)       # 辅助说明灰蓝
 C_LIGHT_TXT = RGBColor(0x7B, 0x8B, 0xA1)   # 页脚浅灰
 C_ACCENT = RGBColor(0xB8, 0x32, 0x2A)      # 节制砖红（核心指标/重点强调）
 C_TEAL = RGBColor(0x0F, 0x6E, 0x6E)        # 节制深青（一致性/覆盖强调）
+C_NAVY_CARD = RGBColor(0x13, 0x3B, 0x6D)   # 封面深蓝面板上的信息卡
+C_NAVY_EDGE = RGBColor(0x2A, 0x55, 0x86)   # 深蓝面板上的细分隔边
+C_LIGHT_BLUE = RGBColor(0xA9, 0xC8, 0xEF)  # 深蓝底上的辅助文字
+C_ON_NAVY_DIM = RGBColor(0xD0, 0xDF, 0xF2) # 深蓝底上的说明文字
 
 FONT_CN = "Microsoft YaHei"
 FONT_EN = "Segoe UI"
@@ -297,7 +299,7 @@ def add_styled_table(slide, x, y, w, h, headers, rows, col_widths=None,
 
 
 def add_content_chrome(slide, sec_tag, title, page_num):
-    """普通内容页统一母版：纯白背景 + 左上深蓝章节徽章与标题 + 右上哈工大校徽校名 + 底部极简页脚。"""
+    """普通内容页统一母版：纯白背景 + 左上章节徽章与标题 + 右上哈工大校徽校名 + 右下页码。"""
     set_slide_bg(slide, C_WHITE)
     add_rect(slide, 0, 0, 13.333, 0.055, fill=C_NAVY, line=None)
 
@@ -319,13 +321,9 @@ def add_content_chrome(slide, sec_tag, title, page_num):
     slide.shapes.add_picture(str(LOGO_COMPACT), Inches(12.82 - target_w), Inches(0.26),
                              width=Inches(target_w), height=Inches(target_h))
 
-    # 底部细分隔线与页脚
-    add_rect(slide, 0.55, 7.06, 12.23, 0.012, fill=C_BORDER, line=None)
-    add_textbox(slide, 0.55, 7.10, 9.5, 0.28,
-                "短波外辐射源双照射源航迹关联融合方法研究  |  哈尔滨工业大学本科综合设计（论文）最终答辩",
-                font_size=9.5, color=C_LIGHT_TXT, align=PP_ALIGN.LEFT, margin=0.0)
-    add_textbox(slide, 11.4, 7.10, 1.38, 0.28, f"{page_num:02d} / {TOTAL_SLIDES:02d}",
-                font_size=10, bold=True, color=C_NAVY, align=PP_ALIGN.RIGHT,
+    # 页脚只保留页码，避免重复标题与无关标签干扰阅读
+    add_textbox(slide, 11.4, 7.12, 1.38, 0.28, f"{page_num:02d} / {TOTAL_SLIDES:02d}",
+                font_size=9.5, color=C_MUTED, align=PP_ALIGN.RIGHT,
                 font_name=FONT_EN, margin=0.0)
 
 
@@ -343,59 +341,64 @@ def build_deck():
     # -------------------------------------------------------------------------
     s1 = prs.slides.add_slide(blank)
     set_slide_bg(s1, C_WHITE)
-    add_rect(s1, 0, 0, 0.22, 7.5, fill=C_NAVY, line=None)
-    add_rect(s1, 0.22, 0, 0.06, 7.5, fill=C_NAVY_MID, line=None)
-    add_rect(s1, 9.25, 0, 4.083, 7.5, fill=C_ICE, line=None)
+    # 右半幅改为深蓝“研究主线”信息面板：用论文真实技术环节替代装饰性水印
+    add_rect(s1, 7.55, 0, 13.333 - 7.55, 7.5, fill=C_NAVY, line=None)
 
-    with Image.open(BUILDING_WM) as im:
-        bw, bh = im.size
-    wm_w = 3.70
-    wm_h = wm_w * (bh / bw)
-    s1.shapes.add_picture(str(BUILDING_WM), Inches(9.45), Inches(2.55), width=Inches(wm_w), height=Inches(wm_h))
-
-    with Image.open(MOTTO_IMG) as im:
-        mw, mh = im.size
-    m_w = 2.85
-    m_h = m_w * (mh / mw)
-    s1.shapes.add_picture(str(MOTTO_IMG), Inches(9.88), Inches(6.25), width=Inches(m_w), height=Inches(m_h))
-
-    with Image.open(LOGO_FULL) as im:
+    with Image.open(LOGO_COMPACT) as im:
         fw, fh = im.size
-    fl_h = 0.56
+    fl_h = 0.62
     fl_w = fl_h * (fw / fh)
-    s1.shapes.add_picture(str(LOGO_FULL), Inches(0.85), Inches(0.60), width=Inches(fl_w), height=Inches(fl_h))
+    s1.shapes.add_picture(str(LOGO_COMPACT), Inches(0.78), Inches(0.58), width=Inches(fl_w), height=Inches(fl_h))
 
-    add_rect(s1, 0.85, 1.85, 3.25, 0.38, fill=C_NAVY, line=None, rounded=True)
-    add_textbox(s1, 0.85, 1.85, 3.25, 0.38, "本科综合设计（论文）最终答辩",
-                font_size=13, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, margin=0.0)
-
-    add_textbox(s1, 0.85, 2.42, 8.0, 1.45,
+    add_textbox(s1, 0.78, 1.82, 6.48, 1.55,
                 "短波外辐射源双照射源\n航迹关联融合方法研究",
-                font_size=34, bold=True, color=C_NAVY, line_spacing=1.22, margin=0.0)
-    add_textbox(s1, 0.85, 3.92, 8.0, 0.65,
+                font_size=36, bold=True, color=C_NAVY, line_spacing=1.20, margin=0.0)
+    add_textbox(s1, 0.78, 3.56, 6.48, 0.64,
                 "Research on Track Association and Fusion Method for Short-Wave\nExternal Radiation Sources with Dual Illuminators",
                 font_size=12.5, color=C_MUTED, font_name=FONT_EN, line_spacing=1.22, margin=0.0)
 
-    add_rect(s1, 0.85, 4.92, 7.85, 1.75, fill=C_ICE, line=C_BORDER, line_pt=0.85, rounded=True)
-    add_rect(s1, 0.85, 5.10, 0.07, 1.38, fill=C_NAVY, line=None)
+    add_rect(s1, 0.78, 4.72, 6.18, 1.78, fill=C_ICE, line=C_BORDER, line_pt=0.85, rounded=True)
+    add_rect(s1, 0.78, 4.94, 0.065, 1.34, fill=C_NAVY, line=None)
     meta_left = [
-        ("答 辩 人：", "任  东（学号：2023112696）"),
-        ("专    业：", "电子与信息工程"),
-        ("学    院：", "未来技术学院"),
+        ("答辩人：", "任东（2023112696）"),
+        ("专　业：", "电子与信息工程"),
     ]
     meta_right = [
-        ("指导教师：", "耿  钧  副教授"),
+        ("指导教师：", "耿钧"),
         ("答辩日期：", "2026年12月"),
-        ("学    校：", "哈尔滨工业大学"),
     ]
-    for col_x, rows_m in [(1.12, meta_left), (5.05, meta_right)]:
+    for col_x, col_w, rows_m in [(1.08, 3.05, meta_left), (4.35, 2.30, meta_right)]:
         for idx, (k, v) in enumerate(rows_m):
-            yy = 5.12 + idx * 0.48
-            tb = s1.shapes.add_textbox(Inches(col_x), Inches(yy), Inches(3.65), Inches(0.40))
+            yy = 5.10 + idx * 0.56
+            tb = s1.shapes.add_textbox(Inches(col_x), Inches(yy), Inches(col_w), Inches(0.38))
+            tb.text_frame.word_wrap = False
+            tb.text_frame.margin_left = 0
+            tb.text_frame.margin_right = 0
+            tb.text_frame.margin_top = 0
+            tb.text_frame.margin_bottom = 0
             p = tb.text_frame.paragraphs[0]
-            r1 = p.add_run(); r1.text = k; r1.font.name = FONT_CN; r1.font.size = Pt(13.5); r1.font.bold = True; r1.font.color.rgb = C_NAVY
-            r2 = p.add_run(); r2.text = v; r2.font.name = FONT_CN; r2.font.size = Pt(13.5); r2.font.color.rgb = C_INK
-    add_notes(s1, "【P01 · 约 20 秒】各位评委老师好！我是未来技术学院电子与信息工程专业的任东，指导教师是耿钧副教授。今天我汇报的题目是《短波外辐射源双照射源航迹关联融合方法研究》。")
+            r1 = p.add_run(); r1.text = k; r1.font.name = FONT_CN; r1.font.size = Pt(13.2); r1.font.bold = True; r1.font.color.rgb = C_NAVY
+            r2 = p.add_run(); r2.text = v; r2.font.name = FONT_CN; r2.font.size = Pt(13.2); r2.font.color.rgb = C_INK
+
+    add_textbox(s1, 8.08, 0.67, 3.2, 0.32, "研究主线",
+                font_size=14.2, bold=True, color=C_LIGHT_BLUE, margin=0.0)
+    roadmap = [
+        ("01", "双照射源观测建模", "天波双基地量测与场景构建"),
+        ("02", "双照射源时空配准", "三参数联合标定与可辨识分析"),
+        ("03", "单源机动目标滤波", "BA-IMM 双层滤波与协方差一致性"),
+        ("04", "跨源覆盖区航迹关联", "四维联合似然与全局优化指派"),
+        ("05", "分布式融合与航迹接力", "相关误差融合与覆盖互补"),
+    ]
+    for idx, (num, head, sub) in enumerate(roadmap):
+        cy = 1.38 + idx * 1.095
+        add_rect(s1, 8.08, cy, 4.71, 0.93, fill=C_NAVY_CARD, line=C_NAVY_EDGE, line_pt=0.7, rounded=True)
+        add_textbox(s1, 8.25, cy + 0.22, 0.48, 0.38, num,
+                    font_size=15.2, bold=True, color=C_LIGHT_BLUE, font_name=FONT_EN, margin=0.0)
+        add_textbox(s1, 8.82, cy + 0.14, 3.80, 0.35, head,
+                    font_size=15.4, bold=True, color=C_WHITE, margin=0.0)
+        add_textbox(s1, 8.82, cy + 0.51, 3.80, 0.29, sub,
+                    font_size=10.5, color=C_ON_NAVY_DIM, margin=0.0)
+    add_notes(s1, "【P01 · 约 20 秒】各位评委老师好！我是电子与信息工程专业的任东，指导教师是耿钧老师。今天我汇报的题目是《短波外辐射源双照射源航迹关联融合方法研究》。")
 
     # -------------------------------------------------------------------------
     # P02: 汇报目录与全链路技术路线
@@ -1114,34 +1117,21 @@ def build_deck():
     # P23: 致谢与答辩结束页
     # -------------------------------------------------------------------------
     s23 = prs.slides.add_slide(blank)
-    set_slide_bg(s23, C_WHITE)
-    add_rect(s23, 0, 0, 13.333, 0.14, fill=C_NAVY, line=None)
-    add_rect(s23, 0, 7.36, 13.333, 0.14, fill=C_NAVY, line=None)
+    set_slide_bg(s23, C_NAVY)
 
-    wm2_w = 5.4
-    wm2_h = wm2_w * (bh / bw)
-    s23.shapes.add_picture(str(BUILDING_WM), Inches((13.333 - wm2_w) / 2), Inches(4.85),
-                           width=Inches(wm2_w), height=Inches(wm2_h))
-
-    fl2_h = 0.62
-    fl2_w = fl2_h * (fw / fh)
-    s23.shapes.add_picture(str(LOGO_FULL), Inches((13.333 - fl2_w) / 2), Inches(0.85),
+    with Image.open(LOGO_WHITE) as im:
+        ww, wh = im.size
+    fl2_h = 0.72
+    fl2_w = fl2_h * (ww / wh)
+    s23.shapes.add_picture(str(LOGO_WHITE), Inches((13.333 - fl2_w) / 2), Inches(0.88),
                            width=Inches(fl2_w), height=Inches(fl2_h))
 
-    add_textbox(s23, 1.0, 2.25, 11.333, 0.95, "敬 请 各 位 专 家 批 评 指 正",
-                font_size=36, bold=True, color=C_NAVY, align=PP_ALIGN.CENTER, margin=0.0)
-    add_textbox(s23, 1.5, 3.30, 10.333, 0.48, "Thank You for Your Attention  |  Q & A",
-                font_size=16, color=C_NAVY_MID, align=PP_ALIGN.CENTER, font_name=FONT_EN, margin=0.0)
-
-    add_rect(s23, 3.15, 4.02, 7.03, 0.68, fill=C_ICE, line=C_BORDER, line_pt=0.8, rounded=True)
-    add_textbox(s23, 3.15, 4.02, 7.03, 0.68,
-                "答辩人：任 东（2023112696）   |   指导教师：耿 钧 副教授   |   未来技术学院",
-                font_size=13, color=C_INK, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, margin=0.0)
-
-    m2_w = 3.2
-    m2_h = m2_w * (mh / mw)
-    s23.shapes.add_picture(str(MOTTO_IMG), Inches((13.333 - m2_w) / 2), Inches(6.25),
-                           width=Inches(m2_w), height=Inches(m2_h))
+    add_textbox(s23, 0.8, 2.62, 11.733, 0.88, "敬请各位专家批评指正",
+                font_size=40, bold=True, color=C_WHITE, align=PP_ALIGN.CENTER,
+                valign=MSO_ANCHOR.MIDDLE, margin=0.0)
+    add_textbox(s23, 1.4, 3.86, 10.533, 0.42,
+                "答辩人：任东      指导教师：耿钧",
+                font_size=15.5, color=C_LIGHT_BLUE, align=PP_ALIGN.CENTER, margin=0.0)
     add_notes(s23, "【P23 · 约 10 秒】我的汇报到此结束，衷心感谢各位评委老师的聆听，敬请各位专家批评指正！")
 
     prs.save(str(OUT_PPTX))
