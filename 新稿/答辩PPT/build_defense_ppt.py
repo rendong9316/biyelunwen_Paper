@@ -939,13 +939,13 @@ def build_deck():
     )
 
     add_picture_fit(s16, PICS / "fig5_4_tracking_demo.png", 6.82, 1.18, 5.96, 3.70,
-                    frame=True, caption="主场景多目标跨照射源覆盖区关联空间分布与典型双链路跟踪轨迹示例")
+                    frame=True, caption="S4 高并发真实 ADS-B：双门限法误关联偏离（最大 93.3 km）vs JLGA 准确贴合")
 
     add_card(s16, 6.82, 5.02, 5.96, 1.88,
-             title="消融揭示的协同机理与主场景验证",
+             title="消融揭示的协同机理与真实 ADS-B 验证",
              items=[
                  ("A1 攻克异向交叉：", "四维似然使 S3 误关联从 0.36 降至 0.10 对，但单门限在平行/高并发簇内易过早误确认。"),
-                 ("A3 彻底封堵歧义簇：", "叠加竞争裕度双门限后，S4 误关联从 5.38 骤降至 0.62 对，S2/S3 均达 0 误关联；右图可见双链路在共视带稳定衔接为平滑系统航迹。"),
+                 ("A3 彻底封堵歧义簇：", "叠加竞争裕度双门限后，S4 误关联从 5.38 骤降至 0.62 对；右图真实大回环中 DualGate 被拉直偏离，JLGA 稳健贴合真值。"),
              ],
              fill=C_ICE, title_size=12.8, body_size=10.8, space_after=4)
     add_notes(s16, "【P16 · 约 55 秒】消融实验清晰展示了各模块的互补作用：仅引入 4D 似然和全局指派在密集交叉 S3 效果很好，但缺少竞争裕度保护时在 S4 高并发簇内会过早确认；引入 A3 次优排除裕度后，误关联骤降近 90%。右侧给出了主场景实测走廊的空间关联分布与典型目标轨迹，双链路在进入共视带后平稳完成同源关联并输出连续平滑轨迹。")
@@ -1027,8 +1027,10 @@ def build_deck():
     s19 = prs.slides.add_slide(blank)
     add_content_chrome(s19, "06  融合算法验证", "双发单收近共视场景 50 种子四融合算法横向验证", 19)
 
-    add_picture_fit(s19, PICS / "fig6_2_fusion_compare.png", 0.55, 1.15, 12.23, 3.24,
-                    frame=True, caption="近共视 50 种子（46011–46060，双源均值 861.0 帧，池化相关系数 0.258）精度、增益与一致性对比")
+    add_picture_fit(s19, PICS / "fig6_2_fusion_compare.png", 0.55, 1.15, 6.18, 3.24,
+                    frame=True, caption="近共视 50 种子（46011–46060，池化相关系数 0.258）精度与一致性统计")
+    add_picture_fit(s19, PICS / "fig6_3_fusion_spatial.png", 6.92, 1.15, 5.86, 3.24,
+                    frame=True, caption="近共视真实 ADS-B 空间对比：CI 剧烈跳变 vs SCC/FCI 平滑贴合真值")
 
     add_styled_table(
         s19, 0.55, 4.52, 7.68, 2.38,
@@ -1092,7 +1094,7 @@ def build_deck():
     add_content_chrome(s21, "06  全链路闭环", "63 段 ADS-B 覆盖互补全链路融合验证", 21)
 
     add_picture_fit(s21, PICS / "fig6_6_adsb_relay.png", 0.55, 1.16, 6.20, 5.74,
-                    frame=True, caption="63 段 ADS-B 驱动覆盖互补全链路在线接力与融合示例")
+                    frame=True, caption="真实 ADS-B 大弯航迹全链路五阶段递进收敛（未配准→配准→滤波→融合 3.2 km）")
 
     add_kpi_card(s21, 6.96, 1.16, 2.80, 1.24, "1.269 ± 0.016", "全链路实际航迹长度比",
                  "平均延长 26.9% · 覆盖实现率 93.0%", value_color=C_NAVY, val_size=20)
