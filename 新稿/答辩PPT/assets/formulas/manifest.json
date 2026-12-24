@@ -1,0 +1,359 @@
+[
+  {
+    "key": "eq2_5_doppler",
+    "file": "eq2_5_doppler.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 21,
+    "printed_page": 12,
+    "equation": "2-5",
+    "description": "双基地多普勒速度量测方程",
+    "clip_pdf_points": [
+      177.12,
+      112.8,
+      417.6,
+      183.84
+    ],
+    "width_px": 1967,
+    "height_px": 553
+  },
+  {
+    "key": "eq3_3_range_obs",
+    "file": "eq3_3_range_obs.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 29,
+    "printed_page": 20,
+    "equation": "3-3",
+    "description": "含虚高与同步距离偏置的群距离观测方程",
+    "clip_pdf_points": [
+      184.8,
+      327.84,
+      410.4,
+      351.84
+    ],
+    "width_px": 1841,
+    "height_px": 163
+  },
+  {
+    "key": "eq3_5_cost",
+    "file": "eq3_5_cost.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 29,
+    "printed_page": 20,
+    "equation": "3-5",
+    "description": "多航迹加权非线性最小二乘目标函数",
+    "clip_pdf_points": [
+      216.0,
+      686.4,
+      379.2,
+      741.12
+    ],
+    "width_px": 1319,
+    "height_px": 418
+  },
+  {
+    "key": "eq3_6_logistic",
+    "file": "eq3_6_logistic.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 30,
+    "printed_page": 21,
+    "equation": "3-6",
+    "description": "有界 Logistic 参数映射",
+    "clip_pdf_points": [
+      211.2,
+      236.16,
+      383.52,
+      271.68
+    ],
+    "width_px": 1402,
+    "height_px": 262
+  },
+  {
+    "key": "eq3_10_fisher",
+    "file": "eq3_10_fisher.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 31,
+    "printed_page": 22,
+    "equation": "3-10",
+    "description": "距离子块 Fisher 信息矩阵",
+    "clip_pdf_points": [
+      254.4,
+      683.04,
+      340.32,
+      724.32
+    ],
+    "width_px": 679,
+    "height_px": 307
+  },
+  {
+    "key": "eq3_12_crlb",
+    "file": "eq3_12_crlb.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 32,
+    "printed_page": 23,
+    "equation": "3-12",
+    "description": "等效虚高与距离偏置的 Cramér–Rao 标准差下界",
+    "clip_pdf_points": [
+      217.44,
+      322.56,
+      377.76,
+      366.24
+    ],
+    "width_px": 1297,
+    "height_px": 327
+  },
+  {
+    "key": "eq3_13_alpha",
+    "file": "eq3_13_alpha.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 32,
+    "printed_page": 23,
+    "equation": "3-13",
+    "description": "几何放大因子",
+    "clip_pdf_points": [
+      253.44,
+      425.28,
+      341.76,
+      467.04
+    ],
+    "width_px": 697,
+    "height_px": 311
+  },
+  {
+    "key": "eq4_6_ema",
+    "file": "eq4_6_ema.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 40,
+    "printed_page": 31,
+    "equation": "4-6",
+    "description": "置信收缩条件期望转弯率",
+    "clip_pdf_points": [
+      199.2,
+      544.8,
+      396.0,
+      592.8
+    ],
+    "width_px": 1600,
+    "height_px": 364
+  },
+  {
+    "key": "eq4_7_ctmc",
+    "file": "eq4_7_ctmc.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 41,
+    "printed_page": 32,
+    "equation": "4-7",
+    "description": "连续时间马尔可夫链步长转移矩阵",
+    "clip_pdf_points": [
+      245.28,
+      233.28,
+      350.4,
+      252.48
+    ],
+    "width_px": 839,
+    "height_px": 122
+  },
+  {
+    "key": "eq4_14_cov_inflation",
+    "file": "eq4_14_cov_inflation.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 43,
+    "printed_page": 34,
+    "equation": "4-14",
+    "description": "单侧有界标量预测协方差膨胀",
+    "clip_pdf_points": [
+      156.48,
+      515.52,
+      437.76,
+      579.36
+    ],
+    "width_px": 2305,
+    "height_px": 495
+  },
+  {
+    "key": "eq5_3_llr",
+    "file": "eq5_3_llr.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 53,
+    "printed_page": 44,
+    "equation": "5-3",
+    "description": "尺度不变的四维高斯比单帧对数似然比",
+    "clip_pdf_points": [
+      202.56,
+      624.0,
+      392.16,
+      654.24
+    ],
+    "width_px": 1542,
+    "height_px": 214
+  },
+  {
+    "key": "eq5_4_sprt",
+    "file": "eq5_4_sprt.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 54,
+    "printed_page": 45,
+    "equation": "5-4",
+    "description": "折扣截断证据累积",
+    "clip_pdf_points": [
+      198.72,
+      315.84,
+      396.96,
+      338.4
+    ],
+    "width_px": 1613,
+    "height_px": 152
+  },
+  {
+    "key": "eq5_5_assign",
+    "file": "eq5_5_assign.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 54,
+    "printed_page": 45,
+    "equation": "5-5",
+    "description": "正证据二分图全局一对一指派",
+    "clip_pdf_points": [
+      221.28,
+      549.12,
+      373.44,
+      578.88
+    ],
+    "width_px": 1227,
+    "height_px": 209
+  },
+  {
+    "key": "eq5_6_margin",
+    "file": "eq5_6_margin.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 55,
+    "printed_page": 46,
+    "equation": "5-6",
+    "description": "次优排除裕度",
+    "clip_pdf_points": [
+      204.48,
+      150.72,
+      389.76,
+      182.4
+    ],
+    "width_px": 1505,
+    "height_px": 225
+  },
+  {
+    "key": "eq6_10_scc_var",
+    "file": "eq6_10_scc_var.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 65,
+    "printed_page": 56,
+    "equation": "6-10",
+    "description": "逆方差加权融合方差比",
+    "clip_pdf_points": [
+      238.08,
+      309.6,
+      356.64,
+      345.12
+    ],
+    "width_px": 952,
+    "height_px": 257
+  },
+  {
+    "key": "eq6_11_gain_bound",
+    "file": "eq6_11_gain_bound.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 65,
+    "printed_page": 56,
+    "equation": "6-11",
+    "description": "非负收益边界",
+    "clip_pdf_points": [
+      270.72,
+      376.8,
+      323.04,
+      409.44
+    ],
+    "width_px": 398,
+    "height_px": 233
+  },
+  {
+    "key": "eq6_14_scc",
+    "file": "eq6_14_scc.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 67,
+    "printed_page": 58,
+    "equation": "6-14",
+    "description": "SCC 简单凸组合融合公式",
+    "clip_pdf_points": [
+      187.68,
+      111.84,
+      407.04,
+      135.84
+    ],
+    "width_px": 1791,
+    "height_px": 165
+  },
+  {
+    "key": "eq6_16_bc_gain",
+    "file": "eq6_16_bc_gain.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 67,
+    "printed_page": 58,
+    "equation": "6-16",
+    "description": "BC 融合增益",
+    "clip_pdf_points": [
+      248.64,
+      382.08,
+      346.56,
+      401.28
+    ],
+    "width_px": 779,
+    "height_px": 122
+  },
+  {
+    "key": "eq6_17_bc_state",
+    "file": "eq6_17_bc_state.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 67,
+    "printed_page": 58,
+    "equation": "6-17",
+    "description": "BC 融合状态与协方差更新",
+    "clip_pdf_points": [
+      175.68,
+      428.64,
+      420.0,
+      453.12
+    ],
+    "width_px": 1998,
+    "height_px": 165
+  },
+  {
+    "key": "eq6_19_ci_cov",
+    "file": "eq6_19_ci_cov.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 68,
+    "printed_page": 59,
+    "equation": "6-19",
+    "description": "CI 融合信息矩阵",
+    "clip_pdf_points": [
+      228.96,
+      250.56,
+      366.24,
+      270.24
+    ],
+    "width_px": 1107,
+    "height_px": 125
+  },
+  {
+    "key": "eq6_22_fci_weight",
+    "file": "eq6_22_fci_weight.png",
+    "source_pdf": "2023112696-任东-短波外辐射源双照射源航迹关联融合方法研究.pdf",
+    "pdf_page": 68,
+    "printed_page": 59,
+    "equation": "6-22",
+    "description": "FCI 权重解析式",
+    "clip_pdf_points": [
+      195.84,
+      594.72,
+      399.36,
+      632.64
+    ],
+    "width_px": 1656,
+    "height_px": 278
+  }
+]
