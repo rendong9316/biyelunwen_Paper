@@ -65,7 +65,7 @@ CN_ABSTRACT = [
     (
         "本文以天波传播模式下的双照射源外辐射源雷达为研究对象，结合民航自动相关监视广播（ADS-B）航迹数据，"
         "建立双基地量测模型与仿真场景，研究双照射源条件下的航迹处理方法。针对电离层等效虚高失配与设备系统偏差相互耦合的问题，"
-        "建立等效虚高、距离偏置和方位偏差联合标定模型，采用多航迹加权估计实现双链路时空配准，"
+        "建立等效虚高、距离偏置和方位偏差联合标定模型，采用多航迹加权估计实现双站时空配准，"
         "并利用 Fisher 信息矩阵分析参数可辨识条件。仿真结果表明，联合标定能够有效减小传播模型失配和系统偏差引起的定位误差，"
         "改善目标定位精度。"
     ),
@@ -76,7 +76,7 @@ CN_ABSTRACT = [
         "仿真结果表明，该方法在定位精度和协方差一致性方面均取得了一定改善。"
     ),
     (
-        "在此基础上，针对双照射源局部航迹在有限共视时间内难以可靠匹配的问题，提出四维联合似然全局航迹关联方法（JLGA），"
+        "在此基础上，针对双源航迹在有限共视时间内难以可靠匹配的问题，提出四维联合似然全局在线关联方法（JLGA），"
         "综合利用航迹位置、速度及协方差信息进行多帧关联，并通过全局指派降低目标间的错误匹配。"
         "多场景仿真表明，该方法在常规航路及邻近平行航路、密集交汇等复杂场景下均具有较好的关联性能。"
     ),
@@ -87,60 +87,63 @@ CN_ABSTRACT = [
         "进一步通过覆盖互补场景下的全链路仿真，验证了双源共视阶段的航迹融合精度收益，以及观测区域交替条件下的持续跟踪能力。"
     ),
 ]
-CN_KEYWORDS = "短波外辐射源雷达；双照射源；时空配准；交互式多模型；航迹关联；分布式融合"
+CN_KEYWORDS = "短波外辐射源雷达；双照射源；时空配准；IMM-UKF；分布式融合"
 
 EN_ABSTRACT = [
     (
-        "High-frequency (HF) dual-illuminator passive radar operating in skywave propagation mode exploits "
-        "non-cooperative illuminators and a shared receiver station for over-the-horizon surveillance. "
-        "However, ionospheric propagation mismatch, low measurement accuracy, long sampling intervals, and "
-        "frequent missed detections severely constrain cooperative tracking. Based on a dual-transmitter "
-        "single-receiver architecture and real civil aviation ADS-B tracks, this thesis establishes skywave "
-        "bistatic measurement models and data-driven near-co-visible and coverage-complementary scenarios, "
-        "conducting systematic research on spatio-temporal registration, single-source maneuvering filtering, "
-        "cross-illuminator track association, and distributed track fusion."
+        "Shortwave passive radar utilizes electromagnetic signals emitted by non-cooperative illuminators to "
+        "detect targets, offering advantages such as low probability of detection and long-range surveillance "
+        "capability. Skywave over-the-horizon radar (OTH radar) achieves long-range detection through "
+        "ionospheric reflection. However, its performance is affected by ionospheric propagation "
+        "characteristics, observation geometry, and equipment limitations, resulting in relatively large "
+        "positioning errors, long revisit intervals, and low detection probabilities. The use of multiple "
+        "illuminators to construct a cooperative detection system offers the potential to improve target "
+        "localization and tracking performance, but also introduces greater challenges in multi-station "
+        "spatiotemporal registration, track association, and information fusion under correlated error "
+        "conditions."
     ),
     (
-        "To resolve the coupling between ionospheric equivalent virtual height mismatch and systematic "
-        "sensor biases, a three-parameter joint calibration model incorporating virtual height, range zero "
-        "bias, and azimuth bias is formulated. Weighted maximum likelihood estimation across multiple "
-        "reference tracks is employed for parameter inversion and position re-calculation, while Fisher "
-        "information matrix analysis derives the identifiability condition and Cramér–Rao lower bounds. "
-        "Simulations verify that joint calibration effectively eliminates systematic positioning offsets "
-        "and that reference-track range diversity is essential for decoupling virtual height from range bias."
+        "This thesis investigates a dual-illuminator skywave OTH radar system and incorporates civil aviation "
+        "Automatic Dependent Surveillance–Broadcast (ADS-B) track data to establish a bistatic measurement "
+        "model and simulation scenarios. The track processing methods under dual-illuminator conditions are "
+        "then studied. To address the coupling between ionospheric virtual-height mismatch and systematic "
+        "equipment biases, a joint calibration model is established for virtual height, range bias, and "
+        "azimuth bias. Multi-track weighted estimation is employed to achieve spatiotemporal registration "
+        "between the two radar stations, while the Fisher information matrix is used to analyze the "
+        "identifiability conditions of the calibration parameters. Simulation results demonstrate that the "
+        "proposed joint calibration method effectively reduces positioning errors caused by propagation model "
+        "mismatch and systematic biases, thereby improving target localization accuracy."
     ),
     (
-        "To cope with coarse measurements, intermittent detections, and cruise maneuvers in skywave passive "
-        "radar, a bounded adaptive interacting multiple model filter (BA-IMM) is proposed within the IMM-UKF "
-        "framework. At the model interaction level, a physically calibrated five-anchor grid, a continuous-time "
-        "Markov generator transition matrix, and a confidence-shrunk expected mode are introduced; at the "
-        "sub-filter update level, one-sided bounded scalar predictive covariance inflation based on posterior "
-        "second-order residual moments is adopted. Multi-seed comparisons and ablation studies demonstrate "
-        "consistent improvements in positioning accuracy, coasting performance, and covariance consistency."
+        "For single-station track processing, an interacting multiple model unscented Kalman filter (IMM-UKF) "
+        "framework is adopted to address the low measurement accuracy of skywave radar and variations in "
+        "target motion. A bounded adaptive interacting multiple model (BA-IMM) algorithm is developed by "
+        "adjusting the transition relationships between motion models, the expected model probabilities, and "
+        "the prediction covariance, thereby improving the filter's adaptability to changes in target motion. "
+        "Simulation results show that the proposed method achieves improvements in both positioning accuracy "
+        "and covariance consistency. Building on this, a four-dimensional joint-likelihood global online "
+        "association (JLGA) method is proposed to address the difficulty of reliably matching tracks within "
+        "limited periods of overlapping coverage between the two radar stations. The method jointly exploits "
+        "track position, velocity, and covariance information for multi-frame association and employs global "
+        "assignment to reduce mismatches between targets. Multi-scenario simulations demonstrate that the "
+        "proposed method achieves favorable association performance in both conventional corridor scenarios "
+        "and more challenging scenarios involving closely spaced parallel formations and dense target "
+        "crossings."
     ),
     (
-        "To achieve reliable track matching under limited common-view durations and dense multi-target "
-        "ambiguity, a four-dimensional joint-likelihood global association method (JLGA) is developed. It "
-        "constructs a velocity-regularized four-dimensional log-likelihood ratio and combines discounted "
-        "evidence accumulation, global bipartite one-to-one assignment on positive-evidence edges, and "
-        "competitive-margin dual thresholds under a unified track-management criterion. Multi-seed "
-        "evaluations across regular corridors, adjacent parallel routes, dense crossings, and high-concurrency "
-        "corridors show substantial reductions in false associations and weighted association cost."
-    ),
-    (
-        "To address correlated local estimation errors, a feedback-free distributed track fusion error model "
-        "and an analytical non-negative gain boundary for inverse-variance weighting are derived, followed by "
-        "a systematic comparison of simple convex combination (SCC), approximate Bar-Shalom–Campo (BC), "
-        "covariance intersection (CI), and fast covariance intersection (FCI). Results show that under "
-        "low-to-moderate error correlation, SCC achieves the best overall fusion performance while FCI offers "
-        "conservative robustness. Full-chain validation under coverage-complementary geometry further confirms "
-        "both accuracy gains in common-view segments and continuous tracking capability across alternating "
-        "single-source regions."
+        "Furthermore, to address the correlation between local track errors from the two illuminators, an "
+        "error model for feedback-free distributed track fusion is established. Four fusion methods, namely "
+        "SCC, BC, CI, and FCI, are compared to investigate their respective characteristics in terms of "
+        "fusion accuracy and covariance consistency. Simulation results indicate that, under the observation "
+        "conditions considered in this thesis, SCC provides a favorable overall fusion performance, while "
+        "FCI exhibits better conservatism. Finally, system-level simulations incorporating complementary "
+        "coverage scenarios are conducted to verify the effectiveness of track fusion during periods of "
+        "overlapping coverage and the capability of continuous target tracking when the observation coverage "
+        "alternates between the two radar stations."
     ),
 ]
 EN_KEYWORDS = (
-    "high-frequency over-the-horizon radar, dual illuminator, spatio-temporal registration, "
-    "interacting multiple model, track association, distributed fusion"
+    "Shortwave passive radar, dual illuminators, spatiotemporal registration, IMM-UKF, distributed track fusion"
 )
 
 DECL_ORIG = (

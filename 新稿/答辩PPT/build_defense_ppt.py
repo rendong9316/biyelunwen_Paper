@@ -1060,8 +1060,8 @@ def build_deck():
     s20 = prs.slides.add_slide(blank)
     add_content_chrome(s20, "06  穿越场景接力", "四种典型穿越场景 50 种子航迹接力与覆盖实现率", 20)
 
-    add_picture_fit(s20, PICS / "fig6_4_coverage_ceiling.png", 0.55, 1.16, 6.00, 3.05,
-                    frame=True, caption="同一时间窗内系统有效输出与几何并集上界（每场景 50 种子）")
+    add_picture_fit(s20, PICS / "fig6_5_system_summary.png", 0.55, 1.16, 6.00, 3.05,
+                    frame=True, caption="63 段 ADS-B 全链路分段定位精度与持续跟踪统计（50 种子均值 ± 标准差）")
     add_picture_fit(s20, PICS / "fig6_7_adsb_relay2.png", 6.78, 1.16, 6.00, 3.05,
                     frame=True, caption="真实 ADS-B 大跨度转弯穿越航迹在线接力示例（链路2 单源 → 共视转弯融合 → 链路1 延续）")
 

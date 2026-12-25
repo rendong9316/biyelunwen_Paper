@@ -849,6 +849,5 @@ if __name__ == "__main__":
     plot_fig5_2_method_compare()
     plot_fig5_3_decompose()
     plot_fig6_2_fusion_compare()
-    plot_fig6_4_coverage_ceiling()
     plot_fig6_5_system_summary()
     plot_fig6_7_adsb_relay2(22)
