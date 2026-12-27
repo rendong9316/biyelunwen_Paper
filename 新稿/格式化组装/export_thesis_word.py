@@ -442,7 +442,7 @@ def _make_ref_field_runs(bookmark_name: str, display_text: str, rpr_template=Non
     r_instr = OxmlElement("w:r")
     it = OxmlElement("w:instrText")
     it.set(qn("xml:space"), "preserve")
-    it.text = f" REF {bookmark_name} \\h "
+    it.text = f" REF {bookmark_name} "
     r_instr.append(it)
 
     r_res = _make_text_run_el(display_text, rpr_template=rpr_template, cn="宋体", en="Times New Roman", size_pt=12)
@@ -1251,6 +1251,32 @@ def configure_styles(doc):
             pf.keep_with_next = True
 
 
+def strip_body_hyperlinks(doc) -> int:
+    """将正文及参考文献中的所有 <w:hyperlink> 解包为纯文本 run（不影响后续插入的目录超链接）。"""
+    cnt = 0
+    for hl in list(doc.element.body.findall(f".//{qn('w:hyperlink')}")):
+        parent = hl.getparent()
+        if parent is None:
+            continue
+        idx = list(parent).index(hl)
+        for child in list(hl):
+            # 清除 Hyperlink 字符样式、蓝色字体与下划线
+            rPr = child.find(qn("w:rPr"))
+            if rPr is not None:
+                for tag in ("w:rStyle", "w:color", "w:u"):
+                    el = rPr.find(qn(tag))
+                    if el is not None:
+                        if tag == "w:rStyle" and "Hyperlink" not in (el.get(qn("w:val")) or ""):
+                            continue
+                        rPr.remove(el)
+            hl.remove(child)
+            parent.insert(idx, child)
+            idx += 1
+        parent.remove(hl)
+        cnt += 1
+    return cnt
+
+
 def format_and_assemble(raw_docx: Path, assembled_docx: Path, tmp_mid: Path):
     print("[2/3] 执行 OOXML 深度排版与全书组装...")
     doc = Document(str(raw_docx))
@@ -1259,6 +1285,7 @@ def format_and_assemble(raw_docx: Path, assembled_docx: Path, tmp_mid: Path):
     configure_styles(doc)
 
     usable_twips = int(Cm(15.0).twips)
+    n_hl = strip_body_hyperlinks(doc)
     n_eq_num, n_eq_ref = convert_eqnums_and_refs(doc)
     n_eq = fix_formula_tables(doc, usable_twips)
     assert n_eq_num == n_eq, f"公式编号转换数({n_eq_num})与公式表数({n_eq})不一致"
