@@ -1,12 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-哈尔滨工业大学本科毕业论文答辩 PPT 生成脚本（27 页结构优化版，正文全员 >= 16 pt）
+哈尔滨工业大学本科毕业论文答辩 PPT 生成脚本（26 页定稿版，正文全员 >= 16 pt）
 论文题目：短波外辐射源双照射源航迹关联融合方法研究
 作者：任东（2023112696）  指导教师：耿钧
-开场结构（P01–P05，约 2 分 50 秒）：
-  P01 封面 → P02 汇报提纲（纯目录） → P03 研究背景（为什么需要天波超视距雷达）
-  → P04 研究场景与问题（为什么需要双照射源与核心难题） → P05 研究内容与技术路线（独立展示）
-后续正文（P06–P27）：完整保留量测建模、时空配准、BA-IMM、JLGA、分布式融合与全链路验证。
+研究对象严格对齐论文：天波传播模式下的短波外辐射源双照射源雷达（“双发单收”共用接收站多波束体制）
+首尾页风格：全局严格居中对称、柔和冰蓝托底 + 纯白学术主面板 + 对称信息铭牌（端庄雅致、无粗框无侧栏）
 """
 import sys
 from pathlib import Path
@@ -25,8 +23,6 @@ ASSETS = PPT_DIR / "assets"
 OUT_PPTX = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else PPT_DIR / "毕业论文答辩汇报-任东.pptx"
 
 LOGO_COMPACT = ASSETS / "hit_compact_navy.png"
-FIG_OTH_BG = ASSETS / "fig_opening_oth_bg.png"
-FIG_DUAL_TRACKS = ASSETS / "fig_opening_dual_tracks.png"
 FORMULA_DIR = ASSETS / "formulas"
 FORMULA_ASSET_DPI = 600.0
 
@@ -34,11 +30,13 @@ FORMULA_ASSET_DPI = 600.0
 # 色彩体系（白色明亮基调 + 哈工大深蓝高阶视觉）
 # =============================================================================
 C_WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+C_CANVAS_SOFT = RGBColor(0xF1, 0xF5, 0xFB) # 首尾页柔和浅冰蓝托底
 C_NAVY = RGBColor(0x0B, 0x2D, 0x5C)        # 主深蓝
 C_NAVY_MID = RGBColor(0x1B, 0x4F, 0x8C)    # 次深蓝
 C_ICE = RGBColor(0xF3, 0xF7, 0xFC)         # 极浅冰蓝卡片底
 C_ICE_DARK = RGBColor(0xE6, 0xEF, 0xFA)    # 浅蓝强调底
 C_BORDER = RGBColor(0xD2, 0xDE, 0xEE)      # 细腻蓝灰边框
+C_BORDER_STRONG = RGBColor(0xBD, 0xCE, 0xE6) # 首尾页外面板细线框
 C_INK = RGBColor(0x1E, 0x29, 0x3B)         # 正文深炭灰
 C_MUTED = RGBColor(0x52, 0x62, 0x7A)       # 辅助说明灰蓝
 C_ACCENT = RGBColor(0xB8, 0x32, 0x2A)      # 节制砖红（核心指标/重点强调）
@@ -46,7 +44,9 @@ C_TEAL = RGBColor(0x0F, 0x6E, 0x6E)        # 节制深青（一致性/覆盖强�
 
 FONT_CN = "Microsoft YaHei"
 FONT_EN = "Segoe UI"
-TOTAL_SLIDES = 27
+TOTAL_SLIDES = 26
+SLIDE_W = 13.333
+CENTER_X = SLIDE_W / 2.0
 
 
 # =============================================================================
@@ -83,11 +83,11 @@ def set_cell_border(cell, border_color="D2DEEE", border_width="6350", sides=("bo
         tcPr.append(ln)
 
 
-def add_rect(slide, x, y, w, h, fill=None, line=None, line_pt=0.75, rounded=False):
+def add_rect(slide, x, y, w, h, fill=None, line=None, line_pt=0.75, rounded=False, radius=0.04):
     shape_type = MSO_SHAPE.ROUNDED_RECTANGLE if rounded else MSO_SHAPE.RECTANGLE
     sh = slide.shapes.add_shape(shape_type, Inches(x), Inches(y), Inches(w), Inches(h))
     if rounded:
-        sh.adjustments[0] = 0.04
+        sh.adjustments[0] = radius
     if fill is not None:
         sh.fill.solid()
         sh.fill.fore_color.rgb = fill
@@ -99,6 +99,19 @@ def add_rect(slide, x, y, w, h, fill=None, line=None, line_pt=0.75, rounded=Fals
     else:
         sh.line.fill.background()
     return sh
+
+
+def add_symmetric_divider(slide, cy, half_span=2.85):
+    """全局居中对称三段式学术细分隔线（左右细银蓝线 + 居中深蓝短饰条，简约端庄不花哨）。"""
+    center_bar_w = 0.72
+    gap = 0.14
+    side_w = half_span - (center_bar_w / 2.0) - gap
+    # 左细线
+    add_rect(slide, CENTER_X - half_span, cy, side_w, 0.018, fill=C_BORDER_STRONG, line=None)
+    # 居中深蓝主饰条
+    add_rect(slide, CENTER_X - center_bar_w / 2.0, cy - 0.008, center_bar_w, 0.034, fill=C_NAVY, line=None)
+    # 右细线
+    add_rect(slide, CENTER_X + center_bar_w / 2.0 + gap, cy, side_w, 0.018, fill=C_BORDER_STRONG, line=None)
 
 
 def add_textbox(slide, x, y, w, h, text, font_size=16.0, bold=False, color=C_INK,
@@ -225,7 +238,7 @@ def add_formula_images(slide, keys, x, y, w, h, max_scale=1.5, gap=0.12, directi
         nat_w = sum(iw for iw, _ in dims) + gap * (len(dims) - 1)
         nat_h = max(ih for _, ih in dims)
     else:
-        nat_w = max(iw for iw, _ in dims)
+        nat_w = max(iw for iw, iw_h in dims)
         nat_h = sum(ih for _, ih in dims) + gap * (len(dims) - 1)
     scale = min(max_scale, w / nat_w, h / nat_h)
     if scale <= 0:
@@ -339,7 +352,7 @@ def add_styled_table(slide, x, y, w, h, headers, rows, col_widths=None,
 def add_content_chrome(slide, sec_tag, title, page_num):
     """普通内容页统一母版：纯白背景 + 左上章节徽章与标题 + 右上哈工大校徽校名 + 右下页码。"""
     set_slide_bg(slide, C_WHITE)
-    add_rect(slide, 0, 0, 13.333, 0.055, fill=C_NAVY, line=None)
+    add_rect(slide, 0, 0, SLIDE_W, 0.055, fill=C_NAVY, line=None)
 
     pill_w = max(1.85, len(sec_tag) * 0.16 + 0.34)
     add_rect(slide, 0.55, 0.16, pill_w, 0.30, fill=C_ICE_DARK, line=None, rounded=True)
@@ -363,63 +376,90 @@ def add_content_chrome(slide, sec_tag, title, page_num):
 
 
 # =============================================================================
-# 27 页答辩 PPT 构建（开场五页结构优化 + 全员正文 >= 16 pt）
+# 26 页答辩 PPT 构建（严格对齐论文术语 + 美化居中对称首尾页 + 全员正文 >= 16 pt）
 # =============================================================================
 def build_deck():
     prs = Presentation()
-    prs.slide_width = Inches(13.333)
+    prs.slide_width = Inches(SLIDE_W)
     prs.slide_height = Inches(7.5)
     blank = prs.slide_layouts[6]
 
     # -------------------------------------------------------------------------
-    # P01: 封面页（保持原样，不修改）
+    # P01: 封面页（全局严格居中对称、柔和冰蓝托底 + 纯白主面板 + 对称双栏信息铭牌）
     # -------------------------------------------------------------------------
     s1 = prs.slides.add_slide(blank)
-    set_slide_bg(s1, C_WHITE)
+    set_slide_bg(s1, C_CANVAS_SOFT)
 
+    # 居中纯白学术主舞台面板（无粗深蓝边框、无侧栏，细腻银蓝细线层次）
+    stage_w, stage_h = 11.80, 6.54
+    stage_x = (SLIDE_W - stage_w) / 2.0
+    stage_y = (7.5 - stage_h) / 2.0
+    add_rect(s1, stage_x, stage_y, stage_w, stage_h,
+             fill=C_WHITE, line=C_BORDER_STRONG, line_pt=1.0, rounded=True, radius=0.025)
+
+    # 顶部居中哈工大校徽校名
     with Image.open(LOGO_COMPACT) as im:
         fw, fh = im.size
-    fl_h = 0.68
+    fl_h = 0.70
     fl_w = fl_h * (fw / fh)
-    s1.shapes.add_picture(str(LOGO_COMPACT), Inches((13.333 - fl_w) / 2), Inches(0.62),
+    s1.shapes.add_picture(str(LOGO_COMPACT), Inches(CENTER_X - fl_w / 2.0), Inches(0.80),
                           width=Inches(fl_w), height=Inches(fl_h))
 
-    add_textbox(s1, 1.2, 1.48, 10.933, 0.42, "本科毕业论文答辩汇报",
-                font_size=18.0, bold=True, color=C_NAVY_MID, align=PP_ALIGN.CENTER, margin=0.0)
+    # 居中浅蓝圆角徽章
+    badge_w = 3.16
+    add_rect(s1, CENTER_X - badge_w / 2.0, 1.66, badge_w, 0.38,
+             fill=C_ICE_DARK, line=C_BORDER_STRONG, line_pt=0.75, rounded=True, radius=0.45)
+    add_textbox(s1, CENTER_X - badge_w / 2.0, 1.66, badge_w, 0.38, "本科毕业论文答辩汇报",
+                font_size=16.5, bold=True, color=C_NAVY_MID,
+                align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, margin=0.0)
 
-    add_textbox(s1, 1.0, 2.08, 11.333, 1.56,
+    # 居中论文中英文主副标题
+    add_textbox(s1, 1.0, 2.22, 11.333, 1.54,
                 "短波外辐射源双照射源\n航迹关联融合方法研究",
                 font_size=38, bold=True, color=C_NAVY, align=PP_ALIGN.CENTER, line_spacing=1.22, margin=0.0)
-    add_textbox(s1, 0.8, 3.74, 11.733, 0.72,
+    add_textbox(s1, 1.0, 3.82, 11.333, 0.68,
                 "Research on Track Association and Fusion Method for Short-Wave\nExternal Radiation Sources with Dual Illuminators",
-                font_size=16.0, color=C_MUTED, font_name=FONT_EN, align=PP_ALIGN.CENTER, line_spacing=1.20, margin=0.0)
+                font_size=16.0, color=C_MUTED, font_name=FONT_EN, align=PP_ALIGN.CENTER, line_spacing=1.18, margin=0.0)
 
-    add_rect(s1, 5.45, 4.64, 2.433, 0.032, fill=C_NAVY, line=None)
+    # 居中三段对称学术分隔线
+    add_symmetric_divider(s1, 4.68, half_span=3.10)
 
-    meta_cols = [
-        (2.10, 4.70, [("答 辩 人：", "任东（2023112696）"), ("专　　业：", "电子与信息工程"), ("学　　院：", "未来技术学院")]),
-        (7.15, 4.50, [("指导教师：", "耿钧 副教授"), ("答辩日期：", "2026年12月"), ("学　　校：", "哈尔滨工业大学")]),
+    # 居中对称浅冰蓝信息铭牌（左右两栏字数严格等宽对称，中间细竖线分隔）
+    plaque_w, plaque_h = 8.40, 1.72
+    plaque_x = CENTER_X - plaque_w / 2.0
+    plaque_y = 4.92
+    add_rect(s1, plaque_x, plaque_y, plaque_w, plaque_h,
+             fill=C_ICE, line=C_BORDER, line_pt=0.85, rounded=True, radius=0.05)
+    add_rect(s1, CENTER_X - 0.008, plaque_y + 0.24, 0.016, plaque_h - 0.48, fill=C_BORDER_STRONG, line=None)
+
+    # 左右两列围绕 CENTER_X 严格对称排布（每列宽度 3.25 in，距中心线 0.42 in）
+    left_col_x = CENTER_X - 0.42 - 3.25
+    right_col_x = CENTER_X + 0.42
+    meta_sym = [
+        (left_col_x, 3.25, [("答 辩 人：", "任　东"), ("学　　号：", "2023112696"), ("学　　院：", "未来技术学院")]),
+        (right_col_x, 3.35, [("指导教师：", "耿钧 副教授"), ("专　　业：", "电子与信息工程"), ("答辩日期：", "2026 年 12 月")]),
     ]
-    for col_x, col_w, rows_m in meta_cols:
+    for col_x, col_w, rows_m in meta_sym:
         for idx, (k, v) in enumerate(rows_m):
-            yy = 5.00 + idx * 0.52
-            tb = s1.shapes.add_textbox(Inches(col_x), Inches(yy), Inches(col_w), Inches(0.42))
+            yy = plaque_y + 0.16 + idx * 0.48
+            tb = s1.shapes.add_textbox(Inches(col_x), Inches(yy), Inches(col_w), Inches(0.40))
             tb.text_frame.word_wrap = False
-            tb.text_frame.margin_left = tb.text_frame.margin_right = 0
+            tb.text_frame.margin_left = Inches(0.18)
+            tb.text_frame.margin_right = 0
             tb.text_frame.margin_top = tb.text_frame.margin_bottom = 0
             p = tb.text_frame.paragraphs[0]
             r1 = p.add_run(); r1.text = k; r1.font.name = FONT_CN; r1.font.size = Pt(16.0); r1.font.bold = True; r1.font.color.rgb = C_NAVY
             r2 = p.add_run(); r2.text = v; r2.font.name = FONT_CN; r2.font.size = Pt(16.0); r2.font.color.rgb = C_INK
-    add_notes(s1, "【P01 · 约 15 秒】各位评委老师好！我是未来技术学院电子与信息工程专业的任东，指导教师是耿钧副教授。今天我汇报的题目是《短波外辐射源双照射源航迹关联融合方法研究》。")
+    add_notes(s1, "【P01 · 约 15 秒】各位评委老师好！我是未来技术学院电子与信息工程专业的任东，指导教师是耿钧副教授。今天我汇报的毕业论文题目是《短波外辐射源双照射源航迹关联融合方法研究》。")
 
     # -------------------------------------------------------------------------
-    # P02: 汇报提纲（纯目录功能，保留原有五部分目录，不再混放技术路线图）
+    # P02: 汇报提纲（纯目录功能，保留五部分目录）
     # -------------------------------------------------------------------------
     s2 = prs.slides.add_slide(blank)
     add_content_chrome(s2, "CONTENTS", "汇报提纲", 2)
 
     toc_parts = [
-        ("01", "研究背景与天波建模", "天波超视距背景、双照射源问题、技术路线与量测场景", C_NAVY),
+        ("01", "研究背景与天波建模", "双照射源体制痛点、技术路线、天波量测与场景构建", C_NAVY),
         ("02", "双照射源时空配准", "等效虚高与设备偏置三参数联合标定及 Fisher 可辨识分析", C_NAVY_MID),
         ("03", "单源机动目标滤波", "民航巡航统计先验、BA-IMM 双层滤波机理与多场景对比消融", C_TEAL),
         ("04", "跨照射源航迹关联", "JLGA 四维联合似然关联、匹配可靠性判别与高并发场景验证", C_NAVY_MID),
@@ -439,86 +479,61 @@ def build_deck():
         add_rect(s2, 5.48, cy + 0.24, 0.02, 0.48, fill=C_BORDER, line=None)
         add_textbox(s2, 5.72, cy + 0.20, 6.36, 0.56, desc, font_size=16.5, color=C_INK,
                     valign=MSO_ANCHOR.MIDDLE, margin=0.0)
-    add_notes(s2, "【P02 · 约 20 秒】今天的汇报分为五个部分：首先介绍研究背景、实际应用场景与整体技术路线，并给出天波量测建模；随后依次汇报双照射源时空配准、单源机动目标滤波、跨照射源航迹关联，以及分布式航迹融合与全链路实验验证，最后进行总结与展望。")
+    add_notes(s2, "【P02 · 约 20 秒】汇报分为五个部分：首先说明研究对象、核心问题、整体技术路线与天波量测建模；随后依次汇报双照射源时空配准、单源机动目标滤波、跨照射源航迹关联，以及分布式融合与覆盖互补全链路验证，最后总结全文工作。")
 
     # -------------------------------------------------------------------------
-    # P03: 研究背景——为什么需要天波超视距雷达？
+    # P03: 研究背景与问题提出（严格使用论文术语“天波传播模式下的短波外辐射源双照射源雷达”，不画多余自绘图）
     # -------------------------------------------------------------------------
     s3 = prs.slides.add_slide(blank)
-    add_content_chrome(s3, "01  研究背景", "研究背景：为什么需要天波超视距雷达？", 3)
+    add_content_chrome(s3, "01  研究背景", "双照射源被动探测体制与核心科学问题", 3)
 
-    add_picture_fit(s3, FIG_OTH_BG, 0.55, 1.10, 6.45, 5.84,
-                    frame=True, caption="常规视距探测盲区 vs 短波天波外辐射源超视距被动探测")
+    add_picture_fit(s3, PICS / "fig1_1_principle.png", 0.55, 1.10, 6.00, 3.74,
+                    frame=True, caption="天波传播模式下短波外辐射源双照射源雷达示意图")
 
-    bg_cards = [
-        ("一、常规雷达受视距与地球曲率限制",
-         "电磁波沿直线传播，受地球曲率遮挡，常规视距雷达对远距离低空及广域目标存在探测盲区。",
-         C_ACCENT),
-        ("二、天波传播借电离层实现超视距覆盖",
-         "短波电磁波经电离层折射反射返回地面，可跨越地球曲率限制，实现数千公里级超视距远程探测。",
-         C_NAVY),
-        ("三、外辐射源体制隐蔽无源、应用价值突出",
-         "利用广播、通信等非合作短波信号被动探测，自身不主动发射电磁波，隐蔽性好、成本低，适用于广域海空态势感知与远程预警。",
-         C_TEAL),
-    ]
-    bh_list = [1.72, 1.72, 2.08]
-    cur_by = 1.10
-    for (bt, bb, bc), bh in zip(bg_cards, bh_list):
-        add_card(s3, 7.22, cur_by, 5.56, bh, title=bt, body=bb,
-                 fill=C_ICE, title_size=17.5, body_size=16.0, bar_color=bc, line_spacing=1.18)
-        cur_by += bh + 0.16
-    add_notes(s3, "【P03 · 约 40 秒】首先看研究背景：为什么需要研究短波天波外辐射源雷达？如左图所示，常规视距雷达受地球曲率遮挡，很难对远距离广域空域进行持续探测。而天波超视距雷达借助电离层反射，可以跨越地球曲率实现数千公里的远距离覆盖；在此基础上采用外辐射源体制，直接利用现有的短波广播或通信信号进行被动探测，自身不需要主动发射探测信号，隐蔽性好、成本低，在远程海空监视与预警中具有突出的应用价值。")
+    add_card(s3, 0.55, 4.94, 6.00, 2.00,
+             title="研究对象与双源协同定位",
+             items=[
+                 ("系统体制：", "天波传播模式下的短波外辐射源双照射源雷达（双发单收）。"),
+                 ("协同目标：", "兼顾共视区多链路互补提精与异区视场持续跟踪接力。"),
+             ],
+             fill=C_ICE, title_size=17.0, body_size=16.0, space_after=4)
 
-    # -------------------------------------------------------------------------
-    # P04: 研究场景与问题——为什么需要双照射源？
-    # -------------------------------------------------------------------------
-    s4 = prs.slides.add_slide(blank)
-    add_content_chrome(s4, "01  场景与问题", "双照射源探测场景与核心研究问题", 4)
-
-    # 左上：论文双发单收物理场景图；左下：两条局部航迹痛点与覆盖互补直观示意
-    add_picture_fit(s4, PICS / "fig1_1_principle.png", 0.55, 1.10, 6.00, 3.24,
-                    frame=True, caption="双照射源“双发单收”双链路协同观测场景")
-    add_picture_fit(s4, FIG_DUAL_TRACKS, 0.55, 4.44, 6.00, 2.50,
-                    frame=True, caption="双链路局部航迹错位、断续与覆盖互补示意")
-
-    # 右上：为什么需要双照射源 + 全场核心总问题
-    add_rect(s4, 6.75, 1.10, 6.03, 1.90, fill=C_ICE_DARK, line=C_NAVY, line_pt=1.0, rounded=True)
-    add_rect(s4, 6.75, 1.22, 0.08, 1.66, fill=C_NAVY, line=None)
-    add_textbox(s4, 6.96, 1.18, 5.68, 0.64,
-                "双源价值：两台异地短波源配共用接收站，异向协同观测兼顾多链路信息互补与覆盖延续。",
+    # 右上：核心物理困境与总问题
+    add_rect(s3, 6.75, 1.10, 6.03, 1.90, fill=C_ICE_DARK, line=C_NAVY, line_pt=1.0, rounded=True)
+    add_rect(s3, 6.75, 1.22, 0.08, 1.66, fill=C_NAVY, line=None)
+    add_textbox(s3, 6.96, 1.18, 5.68, 0.64,
+                "现实制约：电离层传播波动与非合作微弱回波导致单链路点迹误差大、采样周期长且漏检频繁。",
                 font_size=16.0, color=C_INK, line_spacing=1.15, margin=0.0)
-    add_textbox(s4, 6.96, 1.94, 5.68, 0.96,
-                "核心问题：两条误差较大、不同步、时断时续的局部航迹，如何形成一条连续可靠的全局航迹？",
+    add_textbox(s3, 6.96, 1.92, 5.68, 0.96,
+                "核心问题：如何将两条错位、粗精度且时断时续的局部航迹，关联融合为一条连续可靠的全局航迹？",
                 font_size=16.5, bold=True, color=C_NAVY, line_spacing=1.18, margin=0.0)
 
-    # 右下：自然引出四个环环相扣的实际难题（不含任何公式）
+    # 右下：四个环环相扣的关键问题
     challenges = [
-        ("1", "系统错位 → 需时空配准", "链路虚高、时基与设备偏差致航迹整体错位。"),
-        ("2", "局部失配 → 需单源滤波", "量测粗、周期长且有漏检，单源航迹质量受限。"),
-        ("3", "跨源歧义 → 需航迹关联", "多目标共视下需确认哪些局部航迹属同一飞机。"),
-        ("4", "相关误差 → 需稳健融合", "两路局部航迹误差相关，不能简单直接融合。"),
+        ("1", "时空错位 → 需联合配准", "虚高与时基偏置非线性耦合，常值配准失效。"),
+        ("2", "局部失配 → 需稳健滤波", "粗量测与高漏检致传统 IMM 滞后且低估协方差。"),
+        ("3", "跨源歧义 → 需全局关联", "有限共视下平行与密集交汇易引发跨源误匹配。"),
+        ("4", "相关误差 → 需边界融合", "局部误差正相关且不对称，直接融合易负增益。"),
     ]
     for i, (num, h, b) in enumerate(challenges):
         cy = 3.12 + i * 0.97
-        add_rect(s4, 6.75, cy, 6.03, 0.87, fill=C_ICE, line=C_BORDER, line_pt=0.75, rounded=True)
-        ov = s4.shapes.add_shape(MSO_SHAPE.OVAL, Inches(6.90), Inches(cy + 0.20), Inches(0.46), Inches(0.46))
+        add_rect(s3, 6.75, cy, 6.03, 0.87, fill=C_ICE, line=C_BORDER, line_pt=0.75, rounded=True)
+        ov = s3.shapes.add_shape(MSO_SHAPE.OVAL, Inches(6.90), Inches(cy + 0.20), Inches(0.46), Inches(0.46))
         ov.fill.solid(); ov.fill.fore_color.rgb = C_NAVY; ov.line.fill.background()
-        add_textbox(s4, 6.90, cy + 0.20, 0.46, 0.46, num, font_size=16.0, bold=True, color=C_WHITE,
+        add_textbox(s3, 6.90, cy + 0.20, 0.46, 0.46, num, font_size=16.0, bold=True, color=C_WHITE,
                     align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, font_name=FONT_EN, margin=0.0)
-        add_textbox(s4, 7.46, cy + 0.07, 5.20, 0.34, h, font_size=16.5, bold=True, color=C_NAVY, margin=0.0)
-        add_textbox(s4, 7.46, cy + 0.44, 5.20, 0.36, b, font_size=16.0, color=C_INK, margin=0.0)
-    add_notes(s4, "【P04 · 约 50 秒】但天波回波微弱、电离层不稳定，单一照射源覆盖范围有限且点迹误差大、漏检频繁。因此本文引入双照射源：如左上图所示，两台不同位置的短波发射源配一个共用接收站，构成两条天波观测链路，既能在共视区多链路互补，又能在异区接力覆盖。但这也带来了左下图的实际困难：接收站拿到的是两条有系统错位、时断时续、误差较大的局部航迹。全文就是要回答一个核心问题：如何让这两条局部航迹，最终变成一条连续、可靠的全局航迹？它自然分解为右侧四个问题：系统错位要配准、局部断续要滤波、跨源同目标要关联、相关误差要稳健融合。")
+        add_textbox(s3, 7.46, cy + 0.07, 5.20, 0.34, h, font_size=16.5, bold=True, color=C_NAVY, margin=0.0)
+        add_textbox(s3, 7.46, cy + 0.44, 5.20, 0.36, b, font_size=16.0, color=C_INK, margin=0.0)
+    add_notes(s3, "【P03 · 约 55 秒】本文的研究对象是天波传播模式下的短波外辐射源双照射源雷达，采用两台异地非合作短波辐射源配一个共用多波束接收站的“双发单收”构型，利用两条天波双基地链路兼顾共视区信息互补和异区覆盖接力。但受电离层波动和非合作微弱回波制约，两条链路的局部航迹不仅误差大、采样慢、漏检多，还存在系统性错位。因此全文聚焦一个核心问题：如何将两条错位、粗精度且时断时续的局部航迹，关联融合为一条连续可靠的全局航迹？具体体现为右侧配准、滤波、关联、融合四个环环相扣的问题。")
 
     # -------------------------------------------------------------------------
-    # P05: 研究内容与技术路线（原目录页大图独立整页展示 + 清晰前后因果链）
+    # P04: 研究内容与技术路线（独立整页大图展示论文技术路线图 + 前后因果关系）
     # -------------------------------------------------------------------------
-    s5_rt = prs.slides.add_slide(blank)
-    add_content_chrome(s5_rt, "01  技术路线", "主要研究内容与整体技术路线", 5)
+    s4_rt = prs.slides.add_slide(blank)
+    add_content_chrome(s4_rt, "01  技术路线", "主要研究内容与整体技术路线", 4)
 
-    # 左侧：独立大尺寸展示论文整体技术路线图
-    add_picture_fit(s5_rt, PICS / "fig1_2_tech_route.png", 0.55, 1.08, 7.00, 5.86, frame=True, caption=None)
+    add_picture_fit(s4_rt, PICS / "fig1_2_tech_route.png", 0.55, 1.08, 7.00, 5.86, frame=True, caption=None)
 
-    # 右侧：四层递进卡片，讲透“做了哪几项工作”以及“为什么必须是这个先后顺序”
     route_stages = [
         ("① 基础底座：场景构建与量测建模",
          "建立双发单收天波量测模型，构造实测 ADS-B 驱动的近共视与覆盖互补场景。",
@@ -536,22 +551,22 @@ def build_deck():
     rh_list = [1.26, 1.50, 1.40, 1.32]
     ry = 1.08
     for idx_r, ((rt, rb, rc), rh) in enumerate(zip(route_stages, rh_list)):
-        add_card(s5_rt, 7.75, ry, 5.03, rh, title=rt, body=rb,
+        add_card(s4_rt, 7.75, ry, 5.03, rh, title=rt, body=rb,
                  fill=C_ICE_DARK if idx_r == 3 else C_ICE,
                  title_size=16.5, body_size=16.0, bar_color=rc, line_spacing=1.14)
         ry += rh + 0.12
-    add_notes(s5_rt, "【P05 · 约 45 秒】围绕上述问题，本页给出了全文的研究内容与技术路线，各环节顺序具有严格的因果依赖：首先建立双发单收天波量测模型与实测 ADS-B 驱动场景；接着进入前端处理，必须先通过时空配准消除系统错位，再通过 BA-IMM 单源滤波抑制噪声和漏检，为后端提供准确的状态和可信的协方差；在此基础上，由 JLGA 确认跨源航迹的对应关系，最后针对相关误差开展分布式融合与跨视场航迹接力，实现“共视提精度、互补延长度”的系统级闭环。下面首先进入量测建模与场景构建。")
+    add_notes(s4_rt, "【P04 · 约 45 秒】围绕上述问题，本页展示了全文的研究内容与整体技术路线：以双发单收天波量测建模与实测 ADS-B 场景为底座；前端先由三参数联合配准统一时空基准，再由 BA-IMM 提升单源航迹精度与协方差一致性；后端承接局部状态与协方差，由 JLGA 解决跨源关联，最后针对相关误差优选融合准则并完成覆盖互补航迹接力的全链路闭环验证。")
 
     # -------------------------------------------------------------------------
-    # P06（原 P04）: 第 2 章 天波双基地量测模型与参数设定（精简与开场重复的背景叙述）
+    # P05: 第 2 章 天波双基地量测模型与参数设定
     # -------------------------------------------------------------------------
-    s6_m = prs.slides.add_slide(blank)
-    add_content_chrome(s6_m, "01  量测建模", "天波双基地量测模型与参数设定", 6)
+    s5_m = prs.slides.add_slide(blank)
+    add_content_chrome(s5_m, "01  量测建模", "天波双基地量测模型与参数设定", 5)
 
-    add_picture_fit(s6_m, PICS / "fig2_2_group_range.png", 0.55, 1.12, 5.55, 3.60,
+    add_picture_fit(s5_m, PICS / "fig2_2_group_range.png", 0.55, 1.12, 5.55, 3.60,
                     frame=True, caption="单跳天波反射与双基地群距离几何")
 
-    add_card(s6_m, 0.55, 4.84, 5.55, 2.10,
+    add_card(s5_m, 0.55, 4.84, 5.55, 2.10,
              title="双链路建模假设与简化条件",
              items=[
                  ("准静态虚高：", "短窗内采用单跳等效虚高折线模型。"),
@@ -559,16 +574,16 @@ def build_deck():
              ],
              fill=C_ICE, title_size=17.0, body_size=16.0, space_after=4)
 
-    add_formula_box(s6_m, 6.30, 1.12, 6.48, 1.06,
+    add_formula_box(s5_m, 6.30, 1.12, 6.48, 1.06,
                     "1. 含虚高与同步偏置的群距离方程",
                     "eq3_3_range_obs", max_scale=1.42)
 
-    add_formula_box(s6_m, 6.30, 2.28, 6.48, 1.56,
+    add_formula_box(s5_m, 6.30, 2.28, 6.48, 1.56,
                     "2. 双基地多普勒速度量测方程",
                     "eq2_5_doppler", max_scale=1.08, bar_color=C_NAVY_MID)
 
     add_styled_table(
-        s6_m, 6.30, 3.96, 6.48, 2.98,
+        s5_m, 6.30, 3.96, 6.48, 2.98,
         headers=["关键参数", "链路 1（强）", "链路 2（弱）"],
         rows=[
             ["测距 / 测角噪声", "10 km / 1.0°", "20 km / 1.5°"],
@@ -579,18 +594,18 @@ def build_deck():
         ],
         col_widths=[2.24, 2.12, 2.12], font_size=16.0
     )
-    add_notes(s6_m, "【P06 · 约 35 秒】在量测建模部分，采用单跳等效虚高几何建立群距离、方位角与多普勒三维非线性观测方程，其中等效虚高与同步距离偏置在群距离上直接耦合。由于两链路频段与反射区域不同，原始量测噪声与系统偏差分别建模。右下表列出了非对称双链路参数：链路 2 噪声为链路 1 的 1.5 至 2 倍，采样周期 30 秒，检测概率 0.6。\n【防追问备忘】原始量测噪声分别独立建模与第 6 章滤波后局部状态估计误差正相关并不矛盾：两链路观测同一机动目标，共用相似的运动模型失配误差，滤波后状态估计误差仍呈低中度正相关。")
+    add_notes(s5_m, "【P05 · 约 40 秒】第 2 章建立天波双基地量测模型：单跳等效虚高与同步距离偏置在群距离方程中直接耦合，结合方位角与多普勒构成三维非线性观测。由于两链路频段与反射区域不同，原始量测噪声与系统偏差分别建模。右下表给出了非对称双链路参数：链路 2 噪声为链路 1 的 1.5 至 2 倍，采样周期 30 秒，检测概率 0.6。\n【防追问备忘】原始量测噪声分别独立建模与第 6 章滤波后局部状态估计误差正相关并不矛盾：两链路观测同一机动目标，共用相似的运动模型失配误差，滤波后状态估计误差仍呈低中度正相关。")
 
     # -------------------------------------------------------------------------
-    # P07（原 P05）: 第 2 章 双照射源布设构型与数据驱动场景
+    # P06: 第 2 章 双照射源布设构型与数据驱动场景
     # -------------------------------------------------------------------------
-    s7_l = prs.slides.add_slide(blank)
-    add_content_chrome(s7_l, "01  布设与场景", "双照射源布设构型与数据驱动场景", 7)
+    s6_l = prs.slides.add_slide(blank)
+    add_content_chrome(s6_l, "01  布设与场景", "双照射源布设构型与数据驱动场景", 6)
 
-    add_picture_fit(s7_l, PICS / "fig2_1_layout.png", 0.55, 1.12, 7.10, 3.44,
+    add_picture_fit(s6_l, PICS / "fig2_1_layout.png", 0.55, 1.12, 7.10, 3.44,
                     frame=True, caption="（a）近共视宽波束；（b）覆盖互补双波束")
 
-    add_card(s7_l, 7.85, 1.12, 4.93, 3.44,
+    add_card(s6_l, 7.85, 1.12, 4.93, 3.44,
              title="ADS-B 驱动与防泄漏机制",
              items=[
                  ("实测真值：", "采用民航 ADS-B 航迹驱动，避免理想模型偏乐观。"),
@@ -600,7 +615,7 @@ def build_deck():
              fill=C_ICE, title_size=17.0, body_size=16.0, space_after=6)
 
     add_styled_table(
-        s7_l, 0.55, 4.68, 12.23, 2.26,
+        s6_l, 0.55, 4.68, 12.23, 2.26,
         headers=["布设参数", "近共视布设（6.5 节）", "覆盖互补布设（3–5 章、6.6 节）"],
         rows=[
             ["共用接收站", "105.25°E, 30.15°N", "92.50°E, 31.45°N"],
@@ -610,13 +625,13 @@ def build_deck():
         ],
         col_widths=[2.15, 4.55, 5.53], font_size=16.0
     )
-    add_notes(s7_l, "【P07 · 约 40 秒】为分别检验融合精度与接力能力，设计了两套布设：近共视布设共用 45 度宽波束，隔离视场切出干扰，专用于第 6.5 节融合准则对比；覆盖互补布设由同一接收站形成南北错开的两个 15 度波束，产生 142 km 共视带，用于第 3 至 5 章及全链路测试，并按时段严格分离标校集与评价集。")
+    add_notes(s6_l, "【P06 · 约 40 秒】为分别检验融合精度与接力能力，设计了两套单接收站布设：近共视布设共用 45 度宽波束，隔离视场切出干扰，用于第 6.5 节融合准则对比；覆盖互补布设由同一接收站形成南北错开的两个 15 度波束，产生 142 km 共视带，用于第 3 至 5 章及全链路测试，并严格分离标校集与评价集。")
 
     # -------------------------------------------------------------------------
-    # P08（原 P06）: 第 2 章 覆盖互补主场景空间分布特征
+    # P07: 第 2 章 覆盖互补主场景空间分布特征
     # -------------------------------------------------------------------------
-    s8_s = prs.slides.add_slide(blank)
-    add_content_chrome(s8_s, "01  主场景统计", "覆盖互补主场景空间分布特征", 8)
+    s7_s = prs.slides.add_slide(blank)
+    add_content_chrome(s7_s, "01  主场景统计", "覆盖互补主场景空间分布特征", 7)
 
     kpis = [
         ("57 条 / 63 段", "实测 ADS-B 航迹", C_NAVY),
@@ -627,28 +642,28 @@ def build_deck():
     kw = 2.88
     kgap = 0.236
     for i, (v, l, vc) in enumerate(kpis):
-        add_kpi_card(s8_s, 0.55 + i * (kw + kgap), 1.12, kw, 1.12, v, l, value_color=vc, val_size=22)
+        add_kpi_card(s7_s, 0.55 + i * (kw + kgap), 1.12, kw, 1.12, v, l, value_color=vc, val_size=22)
 
-    add_picture_fit(s8_s, PICS / "fig2_3_density.png", 0.55, 2.38, 6.72, 3.26,
+    add_picture_fit(s7_s, PICS / "fig2_3_density.png", 0.55, 2.38, 6.72, 3.26,
                     frame=True, caption="主场景覆盖构成（单源 74.1% · 共视 25.9%）")
-    add_card(s8_s, 0.55, 5.76, 6.72, 1.18,
+    add_card(s7_s, 0.55, 5.76, 6.72, 1.18,
              title="覆盖互补结构特征",
              body="互补单源段占 74.1%、共视段占 25.9%，既支持共视融合，又凸显跨区接力持续跟踪的必要性。",
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_NAVY_MID)
-    add_picture_fit(s8_s, PICS / "fig2_4_tracks.png", 7.47, 2.38, 5.31, 4.56,
+    add_picture_fit(s7_s, PICS / "fig2_4_tracks.png", 7.47, 2.38, 5.31, 4.56,
                     frame=True, caption="航迹空间分段（蓝链1 / 绿链2 / 紫共视）")
-    add_notes(s8_s, "【P08 · 约 35 秒】在 63 段实测 ADS-B 主场景中，共有 5 100 个有效目标帧，其中单源段占 74.1%、双源共视段占 25.9%；双源并集较单源分别扩展 64.1% 与 53.8%，形成 142 km 共视带与 604 km 总跨度。")
+    add_notes(s7_s, "【P07 · 约 35 秒】在 63 段实测 ADS-B 主场景中，共有 5 100 个有效目标帧，其中单源段占 74.1%、双源共视段占 25.9%；双源并集较单源分别扩展 64.1% 与 53.8%，形成 142 km 共视带与 604 km 总跨度。")
 
     # -------------------------------------------------------------------------
-    # P09（原 P07）: 第 3 章 三参数联合时空配准模型
+    # P08: 第 3 章 三参数联合时空配准模型
     # -------------------------------------------------------------------------
-    s9_r1 = prs.slides.add_slide(blank)
-    add_content_chrome(s9_r1, "02  时空配准", "三参数联合时空配准模型", 9)
+    s8_r1 = prs.slides.add_slide(blank)
+    add_content_chrome(s8_r1, "02  时空配准", "三参数联合时空配准模型", 8)
 
-    add_picture_fit(s9_r1, PICS / "fig3_registration_flow.png", 0.55, 1.12, 6.05, 3.40,
+    add_picture_fit(s8_r1, PICS / "fig3_registration_flow.png", 0.55, 1.12, 6.05, 3.40,
                     frame=True, caption="多航迹三参数联合配准与重解算流程")
 
-    add_card(s9_r1, 0.55, 4.64, 6.05, 2.30,
+    add_card(s8_r1, 0.55, 4.64, 6.05, 2.30,
              title="两类时间误差的解耦策略",
              items=[
                  ("已知采样差：", "因果外推对齐至统一时刻，无未来泄漏。"),
@@ -656,43 +671,43 @@ def build_deck():
              ],
              fill=C_ICE, title_size=17.0, body_size=16.0, space_after=5)
 
-    add_formula_box(s9_r1, 6.80, 1.12, 5.98, 1.48,
+    add_formula_box(s8_r1, 6.80, 1.12, 5.98, 1.48,
                     "1. 多航迹加权非线性最小二乘准则",
                     "eq3_5_cost", max_scale=1.18)
 
-    add_formula_box(s9_r1, 6.80, 2.72, 5.98, 1.26,
+    add_formula_box(s8_r1, 6.80, 2.72, 5.98, 1.26,
                     "2. 有界 Logistic 映射与 LM 迭代求解",
                     "eq3_6_logistic", max_scale=1.35, bar_color=C_NAVY_MID)
 
-    add_card(s9_r1, 6.80, 4.10, 5.98, 2.84,
+    add_card(s8_r1, 6.80, 4.10, 5.98, 2.84,
              title="为何常规常值配准在天波场景失效？",
              items=[
                  ("非线性耦合：", "虚高失配引起的群距离偏差随斜距剧烈变化，近远距灵敏度差超 2 倍。"),
                  ("三参数价值：", "同步修正传播虚高与设备偏置，为后端提供统一公共基准。"),
              ],
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_ACCENT, space_after=6)
-    add_notes(s9_r1, "【P09 · 约 40 秒】进入第二部分时空配准。我们将异步采样差用因果外推对齐，将未知时基残差等效为距离偏置，与等效虚高、方位偏差组成三参数向量，采用多航迹加权最小二乘联合求解并重解算目标位置，克服常值平移配准在天波几何下的非线性残差。")
+    add_notes(s8_r1, "【P08 · 约 40 秒】进入第二部分时空配准。我们将异步采样差用因果外推对齐，将未知时基残差等效为距离偏置，与等效虚高、方位偏差组成三参数向量，采用多航迹加权最小二乘联合求解并重解算目标位置，克服常值平移配准在天波几何下的非线性残差。")
 
     # -------------------------------------------------------------------------
-    # P10（原 P08）: 第 3 章 Fisher 信息矩阵与参数可辨识条件
+    # P09: 第 3 章 Fisher 信息矩阵与参数可辨识条件
     # -------------------------------------------------------------------------
-    s10_r2 = prs.slides.add_slide(blank)
-    add_content_chrome(s10_r2, "02  可辨识分析", "Fisher 信息矩阵与参数可辨识条件", 10)
+    s9_r2 = prs.slides.add_slide(blank)
+    add_content_chrome(s9_r2, "02  可辨识分析", "Fisher 信息矩阵与参数可辨识条件", 9)
 
-    add_picture_fit(s10_r2, PICS / "fig3_sensitivity.png", 0.55, 1.12, 5.95, 2.82,
+    add_picture_fit(s9_r2, PICS / "fig3_sensitivity.png", 0.55, 1.12, 5.95, 2.82,
                     frame=True, caption="群距离对虚高灵敏度随距离衰减")
-    add_picture_fit(s10_r2, PICS / "fig3_1_crlb_vs_n.png", 0.55, 4.06, 5.95, 2.88,
+    add_picture_fit(s9_r2, PICS / "fig3_1_crlb_vs_n.png", 0.55, 4.06, 5.95, 2.88,
                     frame=True, caption="灵敏度变异系数对放大因子 α 的影响")
 
-    add_formula_box(s10_r2, 6.72, 1.12, 6.06, 1.32,
+    add_formula_box(s9_r2, 6.72, 1.12, 6.06, 1.32,
                     "1. 距离子块 Fisher 矩阵与可辨识条件",
                     "eq3_10_fisher", max_scale=1.28)
 
-    add_formula_box(s10_r2, 6.72, 2.56, 6.06, 1.32,
+    add_formula_box(s9_r2, 6.72, 2.56, 6.06, 1.32,
                     "2. 距离偏置 CRLB 与几何放大因子 α",
                     ["eq3_12_crlb", "eq3_13_alpha"], max_scale=1.22, gap=0.22, bar_color=C_ACCENT)
 
-    add_card(s10_r2, 6.72, 4.00, 6.06, 2.94,
+    add_card(s9_r2, 6.72, 4.00, 6.06, 2.94,
              title="多航迹标校工程指导原则",
              items=[
                  ("宽距离跨度：", "联合 1 100–2 000 km 多航迹，压低放大因子 α。"),
@@ -700,23 +715,23 @@ def build_deck():
                  ("短窗并发：", "靠多航迹空间并发积累，兼顾电离层平稳。"),
              ],
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_NAVY_MID, space_after=5)
-    add_notes(s10_r2, "【P10 · 约 35 秒】由 Fisher 信息矩阵可知，虚高和距离偏置能否有效分离，关键取决于标校样本的地面距离跨度。单一距离段样本会导致两参数共线病态；因此工程上必须联合宽距离带的多条非共线航迹进行短窗并发标校。")
+    add_notes(s9_r2, "【P09 · 约 40 秒】由 Fisher 信息矩阵可知，虚高和距离偏置能否有效分离，关键取决于标校样本的地面距离跨度。单一距离段样本会导致两参数共线病态；因此工程上必须联合宽距离带的多条非共线航迹进行短窗并发标校。")
 
     # -------------------------------------------------------------------------
-    # P11（原 P09）: 第 3 章 时空配准精度与失配抑制验证
+    # P10: 第 3 章 时空配准精度与失配抑制验证
     # -------------------------------------------------------------------------
-    s11_r3 = prs.slides.add_slide(blank)
-    add_content_chrome(s11_r3, "02  配准验证", "时空配准精度与失配抑制验证", 11)
+    s10_r3 = prs.slides.add_slide(blank)
+    add_content_chrome(s10_r3, "02  配准验证", "时空配准精度与失配抑制验证", 10)
 
-    add_picture_fit(s11_r3, PICS / "fig3_registration_demo.png", 0.55, 1.12, 5.55, 4.62,
+    add_picture_fit(s10_r3, PICS / "fig3_registration_demo.png", 0.55, 1.12, 5.55, 4.62,
                     frame=True, caption="转弯航迹配准：RMSE 93.1 → 31.5 km")
-    add_card(s11_r3, 0.55, 5.84, 5.55, 1.10,
+    add_card(s10_r3, 0.55, 5.84, 5.55, 1.10,
              title="联合标定结论",
              body="双链路三参数无偏，标准差达 CRLB 0.99–1.14 倍。",
              fill=C_ICE, title_size=16.5, body_size=16.0, bar_color=C_NAVY)
 
     add_styled_table(
-        s11_r3, 6.30, 1.12, 6.48, 2.28,
+        s10_r3, 6.30, 1.12, 6.48, 2.28,
         headers=["参数", "真值(1/2)", "链1 估计±std", "链2 估计±std"],
         rows=[
             ["h / km", "320 / 320", "320.32 ± 1.05", "320.19 ± 1.55"],
@@ -726,20 +741,20 @@ def build_deck():
         col_widths=[1.22, 1.48, 1.89, 1.89], font_size=16.0
     )
 
-    add_picture_fit(s11_r3, PICS / "fig3_2_e7_mismatch.png", 6.30, 3.52, 6.48, 3.42,
+    add_picture_fit(s10_r3, PICS / "fig3_2_e7_mismatch.png", 6.30, 3.52, 6.48, 3.42,
                     frame=True, caption="联合配准显著抑制虚高失配向后端传导")
-    add_notes(s11_r3, "【P11 · 约 50 秒】配准实验给出三组结果：左图 77 帧真实转弯航迹配准后，逐点定位 RMSE 由 93.1 km 压降至 31.5 km；右上表 50 种子统计表明，双链路三参数均实现无偏估计，标准差贴近 CRLB 下界的 0.99 至 1.14 倍；右下对照实验证实，若不配准，40 km 虚高失配会使后端融合增益从 13% 骤降至 3% 以下，三参数联合配准显著抑制了失配向后端的传导。")
+    add_notes(s10_r3, "【P10 · 约 50 秒】配准实验给出三组结果：左图 77 帧真实转弯航迹配准后，逐点定位 RMSE 由 93.1 km 压降至 31.5 km；右上表 50 种子统计表明，双链路三参数均实现无偏估计，标准差贴近 CRLB 下界的 0.99 至 1.14 倍；右下对照实验证实，若不配准，40 km 虚高失配会使后端融合增益从 13% 骤降至 3% 以下，三参数联合配准显著抑制了失配向后端的传导。")
 
     # -------------------------------------------------------------------------
-    # P12（原 P10）: 第 4 章 单源机动滤波场景与 BA-IMM 架构
+    # P11: 第 4 章 单源机动滤波场景与 BA-IMM 架构
     # -------------------------------------------------------------------------
-    s12_f1 = prs.slides.add_slide(blank)
-    add_content_chrome(s12_f1, "03  滤波架构", "单源机动滤波场景与 BA-IMM 架构", 12)
+    s11_f1 = prs.slides.add_slide(blank)
+    add_content_chrome(s11_f1, "03  滤波架构", "单源机动滤波场景与 BA-IMM 架构", 11)
 
-    add_picture_fit(s12_f1, PICS / "fig4_1_baimm_structure.png", 0.55, 1.12, 6.15, 3.74,
+    add_picture_fit(s11_f1, PICS / "fig4_1_baimm_structure.png", 0.55, 1.12, 6.15, 3.74,
                     frame=True, caption="BA-IMM 双层协同滤波架构")
 
-    add_card(s12_f1, 0.55, 4.98, 6.15, 1.96,
+    add_card(s11_f1, 0.55, 4.98, 6.15, 1.96,
              title="传统 IMM-UKF 的局限",
              items=[
                  ("先验失配：", "固定网格难以适配 30 s 采样与 40% 漏检。"),
@@ -747,47 +762,47 @@ def build_deck():
              ],
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_ACCENT, space_after=4)
 
-    add_picture_fit(s12_f1, PICS / "fig4_0_scenarios.png", 6.90, 1.12, 5.88, 2.86,
+    add_picture_fit(s11_f1, PICS / "fig4_0_scenarios.png", 6.90, 1.12, 5.88, 2.86,
                     frame=True, caption="滤波测试集：仿真 S1–S3 与实测 A1–A4")
 
-    add_card(s12_f1, 6.90, 4.10, 5.88, 2.84,
+    add_card(s11_f1, 6.90, 4.10, 5.88, 2.84,
              title="BA-IMM 双层解耦设计思想",
              items=[
                  ("上层交互：", "民航五锚点、CTMC 跨步转移与动态期望模态（EMA）解决先验失配。"),
                  ("下层更新：", "有界标量协方差放大校准协方差低估，保障下游一致性。"),
              ],
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_NAVY, space_after=6)
-    add_notes(s12_f1, "【P12 · 约 35 秒】进入第三部分单源机动滤波。针对天波 30 秒采样、40% 漏检与粗量测带来的模型失配和协方差低估，提出 BA-IMM 双层协同架构：上层解决运动模型与转移先验不匹配，下层解决滤波协方差低估。")
+    add_notes(s11_f1, "【P11 · 约 35 秒】进入第三部分单源机动滤波。针对天波 30 秒采样、40% 漏检与粗量测带来的模型失配和协方差低估，提出 BA-IMM 双层协同架构：上层解决运动模型与转移先验不匹配，下层解决滤波协方差低估。")
 
     # -------------------------------------------------------------------------
-    # P13（原 P11）: 第 4 章 民航巡航先验统计与跨步转移特性
+    # P12: 第 4 章 民航巡航先验统计与跨步转移特性
     # -------------------------------------------------------------------------
-    s13_f2 = prs.slides.add_slide(blank)
-    add_content_chrome(s13_f2, "03  运动先验", "民航巡航先验统计与跨步转移特性", 13)
+    s12_f2 = prs.slides.add_slide(blank)
+    add_content_chrome(s12_f2, "03  运动先验", "民航巡航先验统计与跨步转移特性", 12)
 
-    add_picture_fit(s13_f2, PICS / "fig4_2_adsb_prior.png", 0.55, 1.12, 12.23, 4.18,
+    add_picture_fit(s12_f2, PICS / "fig4_2_adsb_prior.png", 0.55, 1.12, 12.23, 4.18,
                     frame=True, caption="（a）民航巡航转弯率分布与五锚点；（b）CTMC 漏检跨步自保持概率")
 
-    add_card(s13_f2, 0.55, 5.42, 6.00, 1.52,
+    add_card(s12_f2, 0.55, 5.42, 6.00, 1.52,
              title="实测转弯率分布与五锚点标定",
              body="巡航转弯率呈缓转密集、快转长尾特征，标定对称五锚点 {0, ±0.22, ±0.85} °/s。",
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_NAVY)
 
-    add_card(s13_f2, 6.78, 5.42, 6.00, 1.52,
+    add_card(s12_f2, 6.78, 5.42, 6.00, 1.52,
              title="连续时间生成元与漏检跨步一致",
              body="由实测标定生成元 G₆，经矩阵指数统一导出任意漏检间隔 Δt 的转移概率。",
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_TEAL)
-    add_notes(s13_f2, "【P13 · 约 30 秒】从真实民航 ADS-B 数据提取运动先验：左图依据长尾分布标定对称五锚点；右图利用连续时间马尔可夫链自然适配 40% 漏检下的变间隔模态转移。")
+    add_notes(s12_f2, "【P12 · 约 30 秒】从真实民航 ADS-B 数据提取运动先验：左图依据长尾分布标定对称五锚点；右图利用连续时间马尔可夫链自然适配 40% 漏检下的变间隔模态转移。")
 
     # -------------------------------------------------------------------------
-    # P14（原 P12）: 第 4 章 BA-IMM 核心算法与自适应更新机理
+    # P13: 第 4 章 BA-IMM 核心算法与自适应更新机理
     # -------------------------------------------------------------------------
-    s14_f3 = prs.slides.add_slide(blank)
-    add_content_chrome(s14_f3, "03  滤波机理", "BA-IMM 核心算法与自适应更新机理", 14)
+    s13_f3 = prs.slides.add_slide(blank)
+    add_content_chrome(s13_f3, "03  滤波机理", "BA-IMM 核心算法与自适应更新机理", 13)
 
-    add_rect(s14_f3, 0.55, 1.10, 12.23, 0.62, fill=C_ICE_DARK, line=C_NAVY, line_pt=0.9, rounded=True)
-    add_rect(s14_f3, 0.55, 1.18, 0.075, 0.46, fill=C_NAVY, line=None)
-    add_textbox(s14_f3, 0.72, 1.12, 11.95, 0.58,
+    add_rect(s13_f3, 0.55, 1.10, 12.23, 0.62, fill=C_ICE_DARK, line=C_NAVY, line_pt=0.9, rounded=True)
+    add_rect(s13_f3, 0.55, 1.18, 0.075, 0.46, fill=C_NAVY, line=None)
+    add_textbox(s13_f3, 0.72, 1.12, 11.95, 0.58,
                 "核心思想：上层（五锚点+CTMC+EMA）解决先验失配  ｜  下层（有界协方差调整）解决协方差低估",
                 font_size=16.0, bold=True, color=C_NAVY, valign=MSO_ANCHOR.MIDDLE, margin=0.0)
 
@@ -818,22 +833,22 @@ def build_deck():
     cg3 = 0.235
     for i, (h, eq, items, col) in enumerate(ba_cards):
         cx = 0.55 + i * (cw3 + cg3)
-        add_rect(s14_f3, cx, 1.86, cw3, 5.08, fill=C_ICE, line=C_BORDER, line_pt=0.8, rounded=True)
-        add_rect(s14_f3, cx, 1.98, 0.065, 4.84, fill=col, line=None)
-        add_textbox(s14_f3, cx + 0.16, 1.94, cw3 - 0.24, 0.38, h, font_size=17.0, bold=True, color=C_NAVY, margin=0.0)
-        add_rect(s14_f3, cx + 0.16, 2.38, cw3 - 0.28, 1.24, fill=C_WHITE, line=C_BORDER, line_pt=0.65, rounded=True)
-        add_formula_images(s14_f3, eq, cx + 0.22, 2.46, cw3 - 0.40, 1.08, max_scale=1.55)
-        add_bullets(s14_f3, cx + 0.16, 3.74, cw3 - 0.26, 3.08, items,
+        add_rect(s13_f3, cx, 1.86, cw3, 5.08, fill=C_ICE, line=C_BORDER, line_pt=0.8, rounded=True)
+        add_rect(s13_f3, cx, 1.98, 0.065, 4.84, fill=col, line=None)
+        add_textbox(s13_f3, cx + 0.16, 1.94, cw3 - 0.24, 0.38, h, font_size=17.0, bold=True, color=C_NAVY, margin=0.0)
+        add_rect(s13_f3, cx + 0.16, 2.38, cw3 - 0.28, 1.24, fill=C_WHITE, line=C_BORDER, line_pt=0.65, rounded=True)
+        add_formula_images(s13_f3, eq, cx + 0.22, 2.46, cw3 - 0.40, 1.08, max_scale=1.55)
+        add_bullets(s13_f3, cx + 0.16, 3.74, cw3 - 0.26, 3.08, items,
                     font_size=16.0, space_after=8, line_spacing=1.18)
-    add_notes(s14_f3, "【P14 · 约 35 秒】这一页只抓核心思想：BA-IMM 上层通过民航五锚点、CTMC 和动态期望模态，解决运动模型与漏检转移先验不匹配；下层引入约束在 [1, 4] 的有界标量放大因子，解决粗量测下的协方差低估，确保输出给后端的误差协方差真实可信。")
+    add_notes(s13_f3, "【P13 · 约 35 秒】这一页只抓核心思想：BA-IMM 上层通过民航五锚点、CTMC 和动态期望模态，解决运动模型与漏检转移先验不匹配；下层引入约束在 [1, 4] 的有界标量放大因子，解决粗量测下的协方差低估，确保输出给后端的误差协方差真实可信。")
 
     # -------------------------------------------------------------------------
-    # P15（原 P13）: 第 4 章 单源滤波算法精度与一致性评估
+    # P14: 第 4 章 单源滤波算法精度与一致性评估
     # -------------------------------------------------------------------------
-    s15_f4 = prs.slides.add_slide(blank)
-    add_content_chrome(s15_f4, "03  滤波对比", "单源滤波算法精度与一致性评估", 15)
+    s14_f4 = prs.slides.add_slide(blank)
+    add_content_chrome(s14_f4, "03  滤波对比", "单源滤波算法精度与一致性评估", 14)
 
-    add_picture_fit(s15_f4, PICS / "fig4_3_sota_compare.png", 0.55, 1.12, 7.65, 3.16,
+    add_picture_fit(s14_f4, PICS / "fig4_3_sota_compare.png", 0.55, 1.12, 7.65, 3.16,
                     frame=True, caption="双链路 9 种滤波算法 RMSE 与 95% 覆盖率对比")
 
     kpis4 = [
@@ -845,10 +860,10 @@ def build_deck():
     for idx_k, (v, l, vc) in enumerate(kpis4):
         kx = 8.40 + (idx_k % 2) * 2.24
         ky = 1.12 + (idx_k // 2) * 1.62
-        add_kpi_card(s15_f4, kx, ky, 2.14, 1.50, v, l, value_color=vc, val_size=20)
+        add_kpi_card(s14_f4, kx, ky, 2.14, 1.50, v, l, value_color=vc, val_size=20)
 
     add_styled_table(
-        s15_f4, 0.55, 4.40, 7.65, 2.54,
+        s14_f4, 0.55, 4.40, 7.65, 2.54,
         headers=["代表算法", "链1 RMSE", "链1 NIS", "链1 95%", "链2 RMSE"],
         rows=[
             ["CV-UKF", "16.38", "5.49", "88.2%", "22.19"],
@@ -860,31 +875,31 @@ def build_deck():
         col_widths=[1.75, 1.50, 1.40, 1.50, 1.50], font_size=16.0, highlight_row=4
     )
 
-    add_card(s15_f4, 8.40, 4.40, 4.38, 2.54,
+    add_card(s14_f4, 8.40, 4.40, 4.38, 2.54,
              title="对照局限与本文优势",
              items=[
                  ("ATPM：", "短航迹粗噪声易过拟合。"),
                  ("VB/SAFE：", "协方差易失真，影响下游融合。"),
              ],
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_NAVY, space_after=6)
-    add_notes(s15_f4, "【P15 · 约 50 秒】在 7 场景 50 种子对照实验中，BA-IMM 在链路 1 和链路 2 的全帧位置 RMSE 分别降至 15.51 和 21.71 km，均居首位；同时 NIS 均值最贴近三维理论值 3.0，二维 95% 椭圆覆盖率达 93.1% 与 94.3%。\n【防追问备忘】单帧量测向量为三维（群距离、方位角、多普勒速度），一致条件下 NIS 服从自由度为 3 的卡方分布，理论期望为 3.0。")
+    add_notes(s14_f4, "【P14 · 约 55 秒】在 7 场景 50 种子对照实验中，BA-IMM 在链路 1 和链路 2 的全帧位置 RMSE 分别降至 15.51 和 21.71 km，均居首位；同时 NIS 均值最贴近三维理论值 3.0，二维 95% 椭圆覆盖率达 93.1% 与 94.3%。\n【防追问备忘】单帧量测向量为三维（群距离、方位角、多普勒速度），一致条件下 NIS 服从自由度为 3 的卡方分布，理论期望为 3.0。")
 
     # -------------------------------------------------------------------------
-    # P16（原 P14）: 第 4 章 BA-IMM 消融实验与典型航迹跟踪
+    # P15: 第 4 章 BA-IMM 消融实验与典型航迹跟踪
     # -------------------------------------------------------------------------
-    s16_f5 = prs.slides.add_slide(blank)
-    add_content_chrome(s16_f5, "03  消融与示例", "BA-IMM 消融实验与典型航迹跟踪", 16)
+    s15_f5 = prs.slides.add_slide(blank)
+    add_content_chrome(s15_f5, "03  消融与示例", "BA-IMM 消融实验与典型航迹跟踪", 15)
 
-    add_picture_fit(s16_f5, PICS / "fig4_4_tracking_demo.png", 0.55, 1.12, 6.25, 4.50,
+    add_picture_fit(s15_f5, PICS / "fig4_4_tracking_demo.png", 0.55, 1.12, 6.25, 4.50,
                     frame=True, caption="受控 S2 与实测 T06677 单源跟踪与模态演化")
 
-    add_card(s16_f5, 0.55, 5.72, 6.25, 1.22,
+    add_card(s15_f5, 0.55, 5.72, 6.25, 1.22,
              title="模态演化表现",
              body="直飞段匀速概率 >0.90 零误切模；转弯段敏捷接管，平滑抑制观测尖峰。",
              fill=C_ICE, title_size=16.5, body_size=16.0, bar_color=C_TEAL)
 
     add_styled_table(
-        s16_f5, 7.00, 1.12, 5.78, 2.08,
+        s15_f5, 7.00, 1.12, 5.78, 2.08,
         headers=["消融配置", "链1 RMSE", "链2 RMSE", "链2 95%"],
         rows=[
             ["A0 五模型", "16.20", "22.31", "90.7%"],
@@ -895,22 +910,22 @@ def build_deck():
         col_widths=[1.88, 1.30, 1.30, 1.30], font_size=16.0, highlight_row=3
     )
 
-    add_picture_fit(s16_f5, PICS / "fig4_3b_ablation.png", 7.00, 3.30, 5.78, 2.24,
+    add_picture_fit(s15_f5, PICS / "fig4_3b_ablation.png", 7.00, 3.30, 5.78, 2.24,
                     frame=True, caption="逐步消融对精度与一致性的单调改善")
 
-    add_card(s16_f5, 7.00, 5.64, 5.78, 1.30,
+    add_card(s15_f5, 7.00, 5.64, 5.78, 1.30,
              title="消融贡献分析",
              body="A1 有界调整对一致性贡献最大；A2+A3 持续降误差（p < 10⁻⁴）。",
              fill=C_ICE, title_size=16.5, body_size=16.0, bar_color=C_ACCENT)
-    add_notes(s16_f5, "【P16 · 约 40 秒】消融实验表明，A0 到 A3 每一步都带来显著单调改善，其中 A1 有界协方差调整对一致性改善最关键；左侧跟踪示例可见，BA-IMM 直飞稳态不误切模、转弯段响应迅速，面对粗量测尖峰最为平稳。")
+    add_notes(s15_f5, "【P15 · 约 40 秒】消融实验表明，A0 到 A3 每一步都带来显著单调改善，其中 A1 有界协方差调整对一致性改善最关键；左侧跟踪示例可见，BA-IMM 直飞稳态不误切模、转弯段响应迅速，面对粗量测尖峰最为平稳。")
 
     # -------------------------------------------------------------------------
-    # P17（原 P15）: 第 5 章 跨照射源航迹关联框架与在线流程
+    # P16: 第 5 章 跨照射源航迹关联框架与在线流程
     # -------------------------------------------------------------------------
-    s17_a1 = prs.slides.add_slide(blank)
-    add_content_chrome(s17_a1, "04  关联架构", "跨照射源航迹关联框架与在线流程", 17)
+    s16_a1 = prs.slides.add_slide(blank)
+    add_content_chrome(s16_a1, "04  关联架构", "跨照射源航迹关联框架与在线流程", 16)
 
-    add_picture_fit(s17_a1, PICS / "fig5_1_jlga_flow.png", 0.55, 1.12, 7.95, 5.82,
+    add_picture_fit(s16_a1, PICS / "fig5_1_jlga_flow.png", 0.55, 1.12, 7.95, 5.82,
                     frame=True, caption="JLGA 跨照射源航迹关联与统一管理流程")
 
     flow_cards = [
@@ -926,15 +941,15 @@ def build_deck():
     ]
     for i, (ft, fb, fc) in enumerate(flow_cards):
         fy = 1.12 + i * 1.98
-        add_card(s17_a1, 8.70, fy, 4.08, 1.84, title=ft, body=fb,
+        add_card(s16_a1, 8.70, fy, 4.08, 1.84, title=ft, body=fb,
                  fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=fc)
-    add_notes(s17_a1, "【P17 · 约 35 秒】进入第四部分跨照射源航迹关联。针对仅 142 km 有限共视带，JLGA 直接承接前端 BA-IMM 的四维状态与协方差，构建单帧判别、跨帧累积、全局指派与可靠性确认的统一在线流程。")
+    add_notes(s16_a1, "【P16 · 约 35 秒】进入第四部分跨照射源航迹关联。针对仅 142 km 有限共视带，JLGA 直接承接前端 BA-IMM 的四维状态与协方差，构建单帧判别、跨帧累积、全局指派与可靠性确认的统一在线流程。")
 
     # -------------------------------------------------------------------------
-    # P18（原 P16）: 第 5 章 JLGA 核心模型与匹配可靠性判别
+    # P17: 第 5 章 JLGA 核心模型与匹配可靠性判别
     # -------------------------------------------------------------------------
-    s18_a2 = prs.slides.add_slide(blank)
-    add_content_chrome(s18_a2, "04  关联机理", "JLGA 核心模型与匹配可靠性判别", 18)
+    s17_a2 = prs.slides.add_slide(blank)
+    add_content_chrome(s17_a2, "04  关联机理", "JLGA 核心模型与匹配可靠性判别", 17)
 
     chain_steps = [
         ("① 四维似然", "单帧判别", C_NAVY),
@@ -946,14 +961,14 @@ def build_deck():
     sgap = 0.317
     for idx_s, (st_t, st_d, st_c) in enumerate(chain_steps):
         sx = 0.55 + idx_s * (sw + sgap)
-        add_rect(s18_a2, sx, 1.10, sw, 0.74, fill=C_ICE_DARK, line=st_c, line_pt=1.0, rounded=True)
-        add_rect(s18_a2, sx, 1.10, sw, 0.055, fill=st_c, line=None)
-        add_textbox(s18_a2, sx + 0.06, 1.16, sw - 0.12, 0.32, st_t, font_size=16.0, bold=True,
+        add_rect(s17_a2, sx, 1.10, sw, 0.74, fill=C_ICE_DARK, line=st_c, line_pt=1.0, rounded=True)
+        add_rect(s17_a2, sx, 1.10, sw, 0.055, fill=st_c, line=None)
+        add_textbox(s17_a2, sx + 0.06, 1.16, sw - 0.12, 0.32, st_t, font_size=16.0, bold=True,
                     color=st_c, align=PP_ALIGN.CENTER, margin=0.0)
-        add_textbox(s18_a2, sx + 0.06, 1.48, sw - 0.12, 0.32, st_d, font_size=16.0, bold=True,
+        add_textbox(s17_a2, sx + 0.06, 1.48, sw - 0.12, 0.32, st_d, font_size=16.0, bold=True,
                     color=C_INK, align=PP_ALIGN.CENTER, margin=0.0)
         if idx_s < 3:
-            add_textbox(s18_a2, sx + sw + 0.02, 1.24, sgap - 0.04, 0.44, "→", font_size=18.0, bold=True,
+            add_textbox(s17_a2, sx + sw + 0.02, 1.24, sgap - 0.04, 0.44, "→", font_size=18.0, bold=True,
                         color=C_NAVY, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, font_name=FONT_EN, margin=0.0)
 
     mods = [
@@ -979,30 +994,30 @@ def build_deck():
     for i, (h, eq, note, col) in enumerate(mods):
         cx = 0.55 + (i % 2) * (mw2 + 0.23)
         cy = 1.98 + (i // 2) * (mh2 + 0.18)
-        add_rect(s18_a2, cx, cy, mw2, mh2, fill=C_ICE, line=C_BORDER, line_pt=0.8, rounded=True)
-        add_rect(s18_a2, cx, cy + 0.08, 0.065, mh2 - 0.16, fill=col, line=None)
-        add_textbox(s18_a2, cx + 0.18, cy + 0.06, mw2 - 0.26, 0.36, h, font_size=16.5, bold=True, color=C_NAVY, margin=0.0)
-        add_rect(s18_a2, cx + 0.18, cy + 0.46, mw2 - 0.32, 0.86, fill=C_WHITE, line=C_BORDER, line_pt=0.65, rounded=True)
-        add_formula_images(s18_a2, eq, cx + 0.24, cy + 0.51, mw2 - 0.44, 0.76, max_scale=1.50)
-        add_textbox(s18_a2, cx + 0.18, cy + 1.38, mw2 - 0.28, 0.92, note, font_size=16.0, color=C_INK, line_spacing=1.16, margin=0.0)
-    add_notes(s18_a2, "【P18 · 约 35 秒】JLGA 的工作机理串成一句因果链：四维似然解决单帧判别，折扣证据累积利用时间连续性，二分图全局指派解决竞争冲突，匹配可靠性双门限控制错误确认。")
+        add_rect(s17_a2, cx, cy, mw2, mh2, fill=C_ICE, line=C_BORDER, line_pt=0.8, rounded=True)
+        add_rect(s17_a2, cx, cy + 0.08, 0.065, mh2 - 0.16, fill=col, line=None)
+        add_textbox(s17_a2, cx + 0.18, cy + 0.06, mw2 - 0.26, 0.36, h, font_size=16.5, bold=True, color=C_NAVY, margin=0.0)
+        add_rect(s17_a2, cx + 0.18, cy + 0.46, mw2 - 0.32, 0.86, fill=C_WHITE, line=C_BORDER, line_pt=0.65, rounded=True)
+        add_formula_images(s17_a2, eq, cx + 0.24, cy + 0.51, mw2 - 0.44, 0.76, max_scale=1.50)
+        add_textbox(s17_a2, cx + 0.18, cy + 1.38, mw2 - 0.28, 0.92, note, font_size=16.0, color=C_INK, line_spacing=1.16, margin=0.0)
+    add_notes(s17_a2, "【P17 · 约 35 秒】JLGA 的工作机理串成一句因果链：四维似然解决单帧判别，折扣证据累积利用时间连续性，二分图全局指派解决竞争冲突，匹配可靠性双门限控制错误确认。")
 
     # -------------------------------------------------------------------------
-    # P19（原 P17）: 第 5 章 多场景航迹关联性能综合评估
+    # P18: 第 5 章 多场景航迹关联性能综合评估
     # -------------------------------------------------------------------------
-    s19_a3 = prs.slides.add_slide(blank)
-    add_content_chrome(s19_a3, "04  关联评估", "多场景航迹关联性能综合评估", 19)
+    s18_a3 = prs.slides.add_slide(blank)
+    add_content_chrome(s18_a3, "04  关联评估", "多场景航迹关联性能综合评估", 18)
 
-    add_picture_fit(s19_a3, PICS / "fig5_2_method_compare.png", 0.55, 1.12, 6.45, 4.10,
+    add_picture_fit(s18_a3, PICS / "fig5_2_method_compare.png", 0.55, 1.12, 6.45, 4.10,
                     frame=True, caption="四类场景五种关联方法 50 种子对比")
 
-    add_card(s19_a3, 0.55, 5.34, 6.45, 1.60,
+    add_card(s18_a3, 0.55, 5.34, 6.45, 1.60,
              title="延迟与抗误关联工程权衡",
              body="S4 高并发仅多约 0.87 帧确认延迟，即将平均误关联由 4.22 对压降至 0.62 对，显著保护后端融合。",
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_TEAL)
 
     add_styled_table(
-        s19_a3, 7.20, 1.12, 5.58, 2.74,
+        s18_a3, 7.20, 1.12, 5.58, 2.74,
         headers=["场景", "最优基线(误/C)", "JLGA(误/C)", "代价降幅"],
         rows=[
             ["S1 常规", "0.54 / 5.02", "0.08 / 2.38", "-52.6%"],
@@ -1013,39 +1028,39 @@ def build_deck():
         col_widths=[1.22, 1.66, 1.54, 1.16], font_size=16.0, highlight_row=3
     )
 
-    add_card(s19_a3, 7.20, 4.02, 5.58, 2.92,
+    add_card(s18_a3, 7.20, 4.02, 5.58, 2.92,
              title="四类场景性能对比结论",
              items=[
                  ("全场景最优：", "加权关联代价较各场景最优传统方法降低 52.6%–96.1%。"),
                  ("指定场景零误关联：", "在本文 S2 平行与 S3 交汇 50 种子实验中均达 100% 查准率、零误关联。"),
              ],
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_NAVY, space_after=6)
-    add_notes(s19_a3, "【P19 · 约 50 秒】在四类场景 50 种子实验中，JLGA 将加权关联代价较各场景最优传统方法降低 52.6% 至 96.1%；在本文设定的 S2 平行和 S3 交汇 50 个种子下均零误关联；在 S4 高并发场景下仅增加不足 1 帧确认延迟，就将平均误关联从 4.22 对压降至 0.62 对。")
+    add_notes(s18_a3, "【P18 · 约 55 秒】在四类场景 50 种子实验中，JLGA 将加权关联代价较各场景最优传统方法降低 52.6% 至 96.1%；在本文设定的 S2 平行和 S3 交汇 50 个种子下均零误关联；在 S4 高并发场景下仅增加不足 1 帧确认延迟，就将平均误关联从 4.22 对压降至 0.62 对。")
 
     # -------------------------------------------------------------------------
-    # P20（原 P18）: 第 5 章【视觉高潮 1】真实高并发航迹关联对比与模块消融
+    # P19: 第 5 章【视觉高潮 1】真实高并发航迹关联对比与模块消融
     # -------------------------------------------------------------------------
-    s20_a4 = prs.slides.add_slide(blank)
-    add_content_chrome(s20_a4, "04  高潮案例与消融", "真实高并发航迹关联对比与模块消融", 20)
+    s19_a4 = prs.slides.add_slide(blank)
+    add_content_chrome(s19_a4, "04  高潮案例与消融", "真实高并发航迹关联对比与模块消融", 19)
 
-    add_picture_fit(s20_a4, PICS / "fig5_4_tracking_demo.png", 0.55, 1.10, 7.55, 3.68,
+    add_picture_fit(s19_a4, PICS / "fig5_4_tracking_demo.png", 0.55, 1.10, 7.55, 3.68,
                     frame=True, caption="真实 ADS-B 盘旋案例：双门限拉偏 >90 km vs JLGA 贴合真值")
 
-    add_card(s20_a4, 8.30, 1.10, 4.48, 1.76,
+    add_card(s19_a4, 8.30, 1.10, 4.48, 1.76,
              title="传统双门限：误关联拉偏航迹",
              body="高并发盘旋段发生误匹配，融合航迹被拉直偏离超 90 km，破坏持续跟踪。",
              fill=C_ICE, title_size=16.5, body_size=16.0, bar_color=C_ACCENT)
 
-    add_card(s20_a4, 8.30, 3.02, 4.48, 1.76,
+    add_card(s19_a4, 8.30, 3.02, 4.48, 1.76,
              title="JLGA：准确锁定真实轨迹",
              body="叠加 A3 双门限后紧贴真实盘旋轨迹，S4 误关联由 5.38 降至 0.62 对。",
              fill=C_ICE_DARK, title_size=16.5, body_size=16.0, bar_color=C_TEAL)
 
-    add_picture_fit(s20_a4, PICS / "fig5_3_decompose.png", 0.55, 4.90, 4.70, 2.04,
+    add_picture_fit(s19_a4, PICS / "fig5_3_decompose.png", 0.55, 4.90, 4.70, 2.04,
                     frame=True, caption="逐步消融对误关联与代价的抑制")
 
     add_styled_table(
-        s20_a4, 5.45, 4.90, 7.33, 2.04,
+        s19_a4, 5.45, 4.90, 7.33, 2.04,
         headers=["消融配置（50种子）", "S3 误", "S4 误", "S4 查准率"],
         rows=[
             ["A0 双门限基线", "0.36", "4.30", "91.57%"],
@@ -1055,18 +1070,18 @@ def build_deck():
         ],
         col_widths=[2.73, 1.35, 1.45, 1.80], font_size=16.0, highlight_row=3
     )
-    add_notes(s20_a4, "【P20 · 约 45 秒】左上这幅真实 ADS-B 盘旋航迹直观展示了误关联的后果：传统双门限一旦配错，融合航迹被拉直偏离超 90 km；而 JLGA 准确锁定并紧贴真实轨迹。下方消融进一步证实 A3 可靠性双门限是压低高并发误关联近 90% 的关键一步。")
+    add_notes(s19_a4, "【P19 · 约 50 秒】左上这幅真实 ADS-B 盘旋航迹直观展示了误关联的后果：传统双门限一旦配错，融合航迹被拉直偏离超 90 km；而 JLGA 准确锁定并紧贴真实轨迹。下方消融进一步证实 A3 可靠性双门限是压低高并发误关联近 90% 的关键一步。")
 
     # -------------------------------------------------------------------------
-    # P21（原 P19）: 第 6 章 相关误差下的分布式融合特性分析
+    # P20: 第 6 章 相关误差下的分布式融合特性分析
     # -------------------------------------------------------------------------
-    s21_u1 = prs.slides.add_slide(blank)
-    add_content_chrome(s21_u1, "05  融合机理", "相关误差下的分布式融合特性分析", 21)
+    s20_u1 = prs.slides.add_slide(blank)
+    add_content_chrome(s20_u1, "05  融合机理", "相关误差下的分布式融合特性分析", 20)
 
-    add_picture_fit(s21_u1, PICS / "fig6_3_fusion_spatial.png", 0.55, 1.12, 5.95, 3.04,
+    add_picture_fit(s20_u1, PICS / "fig6_3_fusion_spatial.png", 0.55, 1.12, 5.95, 3.04,
                     frame=True, caption="近共视多算法融合轨迹与误差对比")
 
-    add_card(s21_u1, 0.55, 4.28, 5.95, 2.66,
+    add_card(s20_u1, 0.55, 4.28, 5.95, 2.66,
              title="为何量测独立仍会导致估计相关？",
              items=[
                  ("共同模型误差：", "两链路观测同一机动目标、共享模型失配，滤波后呈低中度正相关（ρₚ ≈ 0.16–0.26）。"),
@@ -1074,30 +1089,30 @@ def build_deck():
              ],
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_NAVY_MID, space_after=5)
 
-    add_formula_box(s21_u1, 6.72, 1.12, 6.06, 1.56,
+    add_formula_box(s20_u1, 6.72, 1.12, 6.06, 1.56,
                     "1. 逆方差加权融合方差与非负收益边界",
                     ["eq6_10_scc_var", "eq6_11_gain_bound"],
                     max_scale=1.55, gap=0.20, bar_color=C_ACCENT)
 
-    add_card(s21_u1, 6.72, 2.82, 6.06, 1.98,
+    add_card(s20_u1, 6.72, 2.82, 6.06, 1.98,
              title="为何双源融合未必优于较优单源？",
              body="精度不对称且正相关时，次优链路同向误差会拉偏融合；仅当相关性低于收益边界（如 k=2 时 ρ≤0.31）才获稳定正增益。",
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_NAVY)
 
-    add_card(s21_u1, 6.72, 4.92, 6.06, 2.02,
+    add_card(s20_u1, 6.72, 4.92, 6.06, 2.02,
              title="共视精度与互补接力严格解耦评价",
              items=[
                  ("近共视（6.5）：", "45° 宽波束纯净评估四融合算法。"),
                  ("覆盖互补（6.6）：", "独立核算共视提精与航迹延长。"),
              ],
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_TEAL, space_after=5)
-    add_notes(s21_u1, "【P21 · 约 35 秒】进入第五部分分布式融合与接力。尽管原始量测噪声独立，但共观测同一机动目标使滤波后估计误差呈低中度正相关（实测约 0.16 至 0.26）；理论边界表明精度越不对称，容许相关上限越窄。据此采用近共视与覆盖互补解耦评价。")
+    add_notes(s20_u1, "【P20 · 约 40 秒】进入第五部分分布式融合与接力。尽管原始量测噪声独立，但共观测同一机动目标使滤波后估计误差呈低中度正相关（实测约 0.16 至 0.26）；理论边界表明精度越不对称，容许相关上限越窄。据此采用近共视与覆盖互补解耦评价。")
 
     # -------------------------------------------------------------------------
-    # P22（原 P20）: 第 6 章 典型分布式航迹融合准则对比
+    # P21: 第 6 章 典型分布式航迹融合准则对比
     # -------------------------------------------------------------------------
-    s22_u2 = prs.slides.add_slide(blank)
-    add_content_chrome(s22_u2, "05  融合准则", "典型分布式航迹融合准则对比", 22)
+    s21_u2 = prs.slides.add_slide(blank)
+    add_content_chrome(s21_u2, "05  融合准则", "典型分布式航迹融合准则对比", 21)
 
     f_cards = [
         ("SCC · 简单凸组合（闭式最稳）", "eq6_14_scc", C_NAVY, 1.65, 0.14),
@@ -1111,11 +1126,11 @@ def build_deck():
         row_i = idx // 2
         fx = 0.55 + col_i * (fw2 + 0.23)
         fy = 1.10 + row_i * 1.44
-        add_formula_box(s22_u2, fx, fy, fw2, 1.32, t, eq, bar_color=col,
+        add_formula_box(s21_u2, fx, fy, fw2, 1.32, t, eq, bar_color=col,
                         max_scale=ms, gap=gp, direction="row")
 
     add_styled_table(
-        s22_u2, 0.55, 4.02, 12.23, 2.92,
+        s21_u2, 0.55, 4.02, 12.23, 2.92,
         headers=["融合算法", "相关性假设", "协方差特性", "在本文无反馈工况的适用性"],
         rows=[
             ["SCC", "忽略 P₁₂", "略偏乐观", "低中度相关下精度与稳健最优（主选）"],
@@ -1125,18 +1140,18 @@ def build_deck():
         ],
         col_widths=[1.70, 2.20, 2.35, 5.98], font_size=16.0, highlight_row=0, left_align_cols=(0, 3)
     )
-    add_notes(s22_u2, "【P22 · 约 30 秒】横向对比四类无反馈融合准则：SCC 解析最稳；近似 BC 在多模型前端下易失配；CI 与 FCI 对未知相关保持保守一致，其中 FCI 闭式配权、算力极低。")
+    add_notes(s21_u2, "【P21 · 约 35 秒】横向对比四类无反馈融合准则：SCC 解析最稳；近似 BC 在多模型前端下易失配；CI 与 FCI 对未知相关保持保守一致，其中 FCI 闭式配权、算力极低。")
 
     # -------------------------------------------------------------------------
-    # P23（原 P21）: 第 6 章 近共视场景分布式融合性能评估
+    # P22: 第 6 章 近共视场景分布式融合性能评估
     # -------------------------------------------------------------------------
-    s23_u3 = prs.slides.add_slide(blank)
-    add_content_chrome(s23_u3, "05  融合评估", "近共视场景分布式融合性能评估", 23)
+    s22_u3 = prs.slides.add_slide(blank)
+    add_content_chrome(s22_u3, "05  融合评估", "近共视场景分布式融合性能评估", 22)
 
-    add_picture_fit(s23_u3, PICS / "fig6_2_fusion_compare.png", 0.55, 1.12, 7.65, 3.00,
+    add_picture_fit(s22_u3, PICS / "fig6_2_fusion_compare.png", 0.55, 1.12, 7.65, 3.00,
                     frame=True, caption="近共视 50 种子四种融合算法精度、增益与覆盖率")
 
-    add_card(s23_u3, 8.40, 1.12, 4.38, 3.00,
+    add_card(s22_u3, 8.40, 1.12, 4.38, 3.00,
              title="本文实验条件下的选型",
              items=[
                  ("主选 SCC：", "RMSE 13.21 km（+12.98%），RMSE/中位零负增益。"),
@@ -1145,7 +1160,7 @@ def build_deck():
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_ACCENT, space_after=6)
 
     add_styled_table(
-        s23_u3, 0.55, 4.26, 7.65, 2.68,
+        s22_u3, 0.55, 4.26, 7.65, 2.68,
         headers=["算法", "RMSE/km", "增益", "NEES", "95% 椭圆"],
         rows=[
             ["SCC（主选）", "13.21", "+12.98%", "2.72", "88.7%"],
@@ -1156,28 +1171,28 @@ def build_deck():
         col_widths=[1.85, 1.45, 1.50, 1.30, 1.55], font_size=16.0, highlight_row=0
     )
 
-    add_card(s23_u3, 8.40, 4.26, 4.38, 2.68,
+    add_card(s22_u3, 8.40, 4.26, 4.38, 2.68,
              title="局限与适用边界",
              items=[
                  ("BC / CI：", "BC 偶发失稳；CI 增益折半。"),
                  ("结论边界：", "面向低中度相关（ρₚ≈0.26），强相关选保守融合。"),
              ],
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_NAVY, space_after=6)
-    add_notes(s23_u3, "【P23 · 约 50 秒】在近共视 50 种子实测实验中，本文低中度相关无反馈条件下 SCC 精度最优，RMSE 降至 13.21 km（提升 12.98%）；FCI 保留 +11.56% 增益并达到 96.7% 保守覆盖率；近似 BC 偶发失稳，CI 增益折半。")
+    add_notes(s22_u3, "【P22 · 约 50 秒】在近共视 50 种子实测实验中，本文低中度相关无反馈条件下 SCC 精度最优，RMSE 降至 13.21 km（提升 12.98%）；FCI 保留 +11.56% 增益并达到 96.7% 保守覆盖率；近似 BC 偶发失稳，CI 增益折半。")
 
     # -------------------------------------------------------------------------
-    # P24（原 P22）: 第 6 章 覆盖互补场景航迹接力与延长能力
+    # P23: 第 6 章 覆盖互补场景航迹接力与延长能力
     # -------------------------------------------------------------------------
-    s24_u4 = prs.slides.add_slide(blank)
-    add_content_chrome(s24_u4, "05  航迹接力", "覆盖互补场景航迹接力与延长能力", 24)
+    s23_u4 = prs.slides.add_slide(blank)
+    add_content_chrome(s23_u4, "05  航迹接力", "覆盖互补场景航迹接力与延长能力", 23)
 
-    add_picture_fit(s24_u4, PICS / "fig6_5_system_summary.png", 0.55, 1.12, 6.18, 2.94,
+    add_picture_fit(s23_u4, PICS / "fig6_5_system_summary.png", 0.55, 1.12, 6.18, 2.94,
                     frame=True, caption="63 段 ADS-B 全链路分段精度与跟踪统计")
-    add_picture_fit(s24_u4, PICS / "fig6_7_adsb_relay2.png", 6.95, 1.12, 5.83, 2.94,
+    add_picture_fit(s23_u4, PICS / "fig6_7_adsb_relay2.png", 6.95, 1.12, 5.83, 2.94,
                     frame=True, caption="实测大跨度转弯航迹在线跨区接力")
 
     add_styled_table(
-        s24_u4, 0.55, 4.20, 7.25, 2.74,
+        s23_u4, 0.55, 4.20, 7.25, 2.74,
         headers=["穿越场景", "几何上限", "实际长度比", "实现率"],
         rows=[
             ["垂直穿越", "1.600", "1.452 ± 0.09", "94.8%"],
@@ -1188,26 +1203,26 @@ def build_deck():
         col_widths=[1.75, 1.60, 2.25, 1.65], font_size=16.0, highlight_row=3
     )
 
-    add_card(s24_u4, 8.00, 4.20, 4.78, 2.74,
+    add_card(s23_u4, 8.00, 4.20, 4.78, 2.74,
              title="穿越接力规律总结",
              items=[
                  ("逼近上限：", "四类场景覆盖实现率均达 93.7%–95.7%。"),
                  ("显著延长：", "垂直/近/远距穿越平均延长 44%–48%；斜穿受几何限制约 5.4%。"),
              ],
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_TEAL, space_after=6)
-    add_notes(s24_u4, "【P24 · 约 40 秒】在覆盖互补穿越验证中，四类穿越航路的几何覆盖实现率达 93.7% 至 95.7%，垂直、近距与远距穿越平均延长航迹 44% 至 48%；右上实测大跨度穿越案例直观展示了跨区平滑接力过程。")
+    add_notes(s23_u4, "【P23 · 约 45 秒】在覆盖互补穿越验证中，四类穿越航路的几何覆盖实现率达 93.7% 至 95.7%，垂直、近距与远距穿越平均延长航迹 44% 至 48%；右上实测大跨度穿越案例直观展示了跨区平滑接力过程。")
 
     # -------------------------------------------------------------------------
-    # P25（原 P23）: 第 6 章【视觉高潮 2】实测 ADS-B 全链路系统闭环验证
+    # P24: 第 6 章【视觉高潮 2】实测 ADS-B 全链路系统闭环验证
     # -------------------------------------------------------------------------
-    s25_u5 = prs.slides.add_slide(blank)
-    add_content_chrome(s25_u5, "05  全链路闭环", "实测 ADS-B 全链路系统闭环验证", 25)
+    s24_u5 = prs.slides.add_slide(blank)
+    add_content_chrome(s24_u5, "05  全链路闭环", "实测 ADS-B 全链路系统闭环验证", 24)
 
-    add_picture_fit(s25_u5, PICS / "fig6_6_adsb_relay.png", 0.55, 1.10, 7.65, 3.84,
+    add_picture_fit(s24_u5, PICS / "fig6_6_adsb_relay.png", 0.55, 1.10, 7.65, 3.84,
                     frame=True, caption="实测转弯航迹五阶段递进收敛（未配准→融合）")
 
     add_styled_table(
-        s25_u5, 0.55, 5.06, 7.65, 1.88,
+        s24_u5, 0.55, 5.06, 7.65, 1.88,
         headers=["全链路维度", "50 种子结果", "对照与复验"],
         rows=[
             ["共视融合段", "12.96 ± 0.83 km", "较链路 1 降 15.0%"],
@@ -1223,27 +1238,27 @@ def build_deck():
         ("覆盖互补 · 延长度", "1.269", "实际航迹长度比（延长 26.9%）", C_NAVY, 3.36),
     ]
     for badge, big_val, headline, accent_c, hy in hero_metrics:
-        add_rect(s25_u5, 8.40, hy, 4.38, 2.10, fill=C_ICE, line=accent_c, line_pt=1.1, rounded=True)
-        add_rect(s25_u5, 8.40, hy, 4.38, 0.065, fill=accent_c, line=None)
-        add_rect(s25_u5, 8.60, hy + 0.16, 2.60, 0.36, fill=accent_c, line=None, rounded=True)
-        add_textbox(s25_u5, 8.60, hy + 0.16, 2.60, 0.36, badge, font_size=16.0, bold=True, color=C_WHITE,
+        add_rect(s24_u5, 8.40, hy, 4.38, 2.10, fill=C_ICE, line=accent_c, line_pt=1.1, rounded=True)
+        add_rect(s24_u5, 8.40, hy, 4.38, 0.065, fill=accent_c, line=None)
+        add_rect(s24_u5, 8.60, hy + 0.16, 2.60, 0.36, fill=accent_c, line=None, rounded=True)
+        add_textbox(s24_u5, 8.60, hy + 0.16, 2.60, 0.36, badge, font_size=16.0, bold=True, color=C_WHITE,
                     align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, margin=0.0)
-        add_textbox(s25_u5, 8.52, hy + 0.62, 4.14, 0.78, big_val, font_size=36, bold=True, color=accent_c,
+        add_textbox(s24_u5, 8.52, hy + 0.62, 4.14, 0.78, big_val, font_size=36, bold=True, color=accent_c,
                     align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, font_name=FONT_EN, margin=0.0)
-        add_textbox(s25_u5, 8.50, hy + 1.48, 4.18, 0.44, headline, font_size=16.0, bold=True, color=C_INK,
+        add_textbox(s24_u5, 8.50, hy + 1.48, 4.18, 0.44, headline, font_size=16.0, bold=True, color=C_INK,
                     align=PP_ALIGN.CENTER, margin=0.0)
 
-    add_card(s25_u5, 8.40, 5.62, 4.38, 1.32,
+    add_card(s24_u5, 8.40, 5.62, 4.38, 1.32,
              title="系统闭环达成",
              body="配准滤波关联融合全串联，实现共视提精与互补延长。",
              fill=C_ICE_DARK, title_size=16.5, body_size=16.0, bar_color=C_TEAL)
-    add_notes(s25_u5, "【P25 · 约 55 秒】这是全篇最核心的全链路闭环结果，直接呼应开场提出的核心问题：左图展示了实测转弯航迹从原始量测到配准、滤波再到融合的逐级收敛；右侧给出两项系统级核心指标——双源共视段定位 RMSE 压降至 12.96 km（较链路 1 提升 15.0%），覆盖互补全链路实际航迹长度比达到 1.269（平均延长 26.9%，覆盖实现率 93.0%）。")
+    add_notes(s24_u5, "【P24 · 约 55 秒】这是全篇最核心的全链路闭环结果，直接呼应开场提出的核心问题：左图展示了实测转弯航迹从原始量测到配准、滤波再到融合的逐级收敛；右侧给出两项系统级核心指标——双源共视段定位 RMSE 压降至 12.96 km（较链路 1 提升 15.0%），覆盖互补全链路实际航迹长度比达到 1.269（平均延长 26.9%，覆盖实现率 93.0%）。")
 
     # -------------------------------------------------------------------------
-    # P26（原 P24）: 第 7 章 核心贡献总结、成果与研究展望
+    # P25: 第 7 章 核心贡献总结、成果与研究展望
     # -------------------------------------------------------------------------
-    s26 = prs.slides.add_slide(blank)
-    add_content_chrome(s26, "总结与展望", "核心贡献总结、成果与研究展望", 26)
+    s25 = prs.slides.add_slide(blank)
+    add_content_chrome(s25, "总结与展望", "核心贡献总结、成果与研究展望", 25)
 
     tiers = [
         ("理论层面", "联合配准建模与融合边界",
@@ -1258,17 +1273,17 @@ def build_deck():
     ]
     for i, (tag, head, desc, col) in enumerate(tiers):
         ty = 1.12 + i * 1.98
-        add_rect(s26, 0.55, ty, 6.45, 1.84, fill=C_ICE, line=C_BORDER, line_pt=0.85, rounded=True)
-        add_rect(s26, 0.55, ty + 0.12, 0.075, 1.60, fill=col, line=None)
-        add_rect(s26, 0.76, ty + 0.14, 1.38, 0.38, fill=col, line=None, rounded=True)
-        add_textbox(s26, 0.76, ty + 0.14, 1.38, 0.38, tag, font_size=16.0, bold=True, color=C_WHITE,
+        add_rect(s25, 0.55, ty, 6.45, 1.84, fill=C_ICE, line=C_BORDER, line_pt=0.85, rounded=True)
+        add_rect(s25, 0.55, ty + 0.12, 0.075, 1.60, fill=col, line=None)
+        add_rect(s25, 0.76, ty + 0.14, 1.38, 0.38, fill=col, line=None, rounded=True)
+        add_textbox(s25, 0.76, ty + 0.14, 1.38, 0.38, tag, font_size=16.0, bold=True, color=C_WHITE,
                     align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, margin=0.0)
-        add_textbox(s26, 2.26, ty + 0.14, 4.62, 0.38, head, font_size=17.0, bold=True, color=C_NAVY,
+        add_textbox(s25, 2.26, ty + 0.14, 4.62, 0.38, head, font_size=17.0, bold=True, color=C_NAVY,
                     valign=MSO_ANCHOR.MIDDLE, margin=0.0)
-        add_textbox(s26, 0.76, ty + 0.62, 6.10, 1.10, desc, font_size=16.0, color=C_INK,
+        add_textbox(s25, 0.76, ty + 0.62, 6.10, 1.10, desc, font_size=16.0, color=C_INK,
                     line_spacing=1.18, margin=0.0)
 
-    add_card(s26, 7.22, 1.12, 5.56, 2.74,
+    add_card(s25, 7.22, 1.12, 5.56, 2.74,
              title="本科期间取得的创新性成果",
              items=[
                  ("国家发明专利申请已受理 1 项：", "一种考虑双基地观测集合异构的异步航迹配准方法及系统（202611690369.9）。"),
@@ -1276,7 +1291,7 @@ def build_deck():
              ],
              fill=C_ICE_DARK, title_size=17.0, body_size=16.0, bar_color=C_ACCENT, space_after=6)
 
-    add_card(s26, 7.22, 4.02, 5.56, 2.92,
+    add_card(s25, 7.22, 4.02, 5.56, 2.92,
              title="研究局限与后续展望",
              items=[
                  ("动态电离层：", "突破窗口内恒定单虚高假设。"),
@@ -1284,39 +1299,57 @@ def build_deck():
                  ("实测拓展：", "拓展至三源融合并开展外场实测验证。"),
              ],
              fill=C_ICE, title_size=17.0, body_size=16.0, bar_color=C_NAVY_MID, space_after=6)
-    add_notes(s26, "【P26 · 约 40 秒】最后从理论、算法、系统三个层面总结全文工作，本科期间围绕本课题已受理国家发明专利申请 1 项，并建成全链路仿真工程。后续将进一步向动态电离层建模、杂波多径关联与外场实测验证拓展。")
+    add_notes(s25, "【P25 · 约 40 秒】最后从理论、算法、系统三个层面总结全文工作，本科期间围绕本课题已受理国家发明专利申请 1 项，并建成全链路仿真工程。后续将进一步向动态电离层建模、杂波多径关联与外场实测验证拓展。")
 
     # -------------------------------------------------------------------------
-    # P27（原 P25）: 致谢与答辩结束页（保持原样）
+    # P26: 致谢与答辩结束页（与 P01 严格首尾呼应，全局居中对称、雅致端庄不素淡）
     # -------------------------------------------------------------------------
-    s27 = prs.slides.add_slide(blank)
-    set_slide_bg(s27, C_WHITE)
+    s26 = prs.slides.add_slide(blank)
+    set_slide_bg(s26, C_CANVAS_SOFT)
+
+    add_rect(s26, stage_x, stage_y, stage_w, stage_h,
+             fill=C_WHITE, line=C_BORDER_STRONG, line_pt=1.0, rounded=True, radius=0.025)
 
     with Image.open(LOGO_COMPACT) as im:
         ww, wh = im.size
-    fl2_h = 0.68
+    fl2_h = 0.72
     fl2_w = fl2_h * (ww / wh)
-    s27.shapes.add_picture(str(LOGO_COMPACT), Inches((13.333 - fl2_w) / 2), Inches(1.06),
+    s26.shapes.add_picture(str(LOGO_COMPACT), Inches(CENTER_X - fl2_w / 2.0), Inches(1.06),
                            width=Inches(fl2_w), height=Inches(fl2_h))
 
-    add_textbox(s27, 1.0, 2.56, 11.333, 0.96, "敬请各位专家批评指正",
+    end_badge_w = 2.96
+    add_rect(s26, CENTER_X - end_badge_w / 2.0, 1.98, end_badge_w, 0.38,
+             fill=C_ICE_DARK, line=C_BORDER_STRONG, line_pt=0.75, rounded=True, radius=0.45)
+    add_textbox(s26, CENTER_X - end_badge_w / 2.0, 1.98, end_badge_w, 0.38, "本科毕业论文答辩",
+                font_size=16.5, bold=True, color=C_NAVY_MID,
+                align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, margin=0.0)
+
+    add_textbox(s26, 1.0, 2.58, 11.333, 0.94, "敬请各位专家批评指正",
                 font_size=40, bold=True, color=C_NAVY, align=PP_ALIGN.CENTER,
                 valign=MSO_ANCHOR.MIDDLE, margin=0.0)
-    add_textbox(s27, 1.2, 3.60, 10.933, 0.44, "Thank You for Your Attention",
+    add_textbox(s26, 1.0, 3.58, 11.333, 0.44, "Thank You for Your Attention",
                 font_size=16.5, color=C_MUTED, font_name=FONT_EN, align=PP_ALIGN.CENTER, margin=0.0)
 
-    add_rect(s27, 5.45, 4.34, 2.433, 0.032, fill=C_NAVY, line=None)
+    add_symmetric_divider(s26, 4.32, half_span=3.10)
 
-    add_textbox(s27, 1.0, 4.72, 11.333, 0.44,
-                "答辩人：任东（2023112696）      指导教师：耿钧 副教授",
-                font_size=16.5, bold=True, color=C_NAVY, align=PP_ALIGN.CENTER, margin=0.0)
-    add_textbox(s27, 1.0, 5.26, 11.333, 0.44,
+    end_plaque_w, end_plaque_h = 8.40, 1.54
+    end_plaque_x = CENTER_X - end_plaque_w / 2.0
+    end_plaque_y = 4.64
+    add_rect(s26, end_plaque_x, end_plaque_y, end_plaque_w, end_plaque_h,
+             fill=C_ICE, line=C_BORDER, line_pt=0.85, rounded=True, radius=0.06)
+
+    add_textbox(s26, end_plaque_x, end_plaque_y + 0.24, end_plaque_w, 0.48,
+                "答辩人：任东（2023112696）        指导教师：耿钧 副教授",
+                font_size=17.0, bold=True, color=C_NAVY, align=PP_ALIGN.CENTER,
+                valign=MSO_ANCHOR.MIDDLE, margin=0.0)
+    add_textbox(s26, end_plaque_x, end_plaque_y + 0.84, end_plaque_w, 0.44,
                 "哈尔滨工业大学 · 未来技术学院 · 电子与信息工程",
-                font_size=16.0, color=C_MUTED, align=PP_ALIGN.CENTER, margin=0.0)
-    add_notes(s27, "【P27 · 约 10 秒】我的汇报到此结束，衷心感谢各位评委老师的聆听，敬请各位专家批评指正！")
+                font_size=16.0, color=C_MUTED, align=PP_ALIGN.CENTER,
+                valign=MSO_ANCHOR.MIDDLE, margin=0.0)
+    add_notes(s26, "【P26 · 约 10 秒】我的汇报到此结束，衷心感谢各位评委老师的聆听，敬请各位专家批评指正！")
 
     prs.save(str(OUT_PPTX))
-    print(f"[DONE] 已生成 27 页结构优化版答辩 PPT（正文全员 >=16pt）: {OUT_PPTX}")
+    print(f"[DONE] 已生成 26 页定稿答辩 PPT: {OUT_PPTX}")
 
 
 if __name__ == "__main__":
