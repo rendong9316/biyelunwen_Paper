@@ -166,7 +166,7 @@ def draw_fig3_1_crlb_vs_n():
     axes[0].set_xlabel("灵敏度变异系数 CV(s)", fontsize=15, fontweight="bold")
     axes[0].set_ylabel("距离偏置几何放大因子 α", fontsize=15, fontweight="bold")
     axes[0].set_title("(a) 几何变化对参数分离的影响", fontsize=15, fontweight="bold", pad=10, color=NAVY)
-    axes[0].annotate("窄跨度共线区\nα 急剧飙升", xy=(0.045, 22.3), xytext=(0.11, 28.0),
+    axes[0].annotate("窄距离跨度共线区\nα 显著增大", xy=(0.045, 22.3), xytext=(0.11, 28.0),
                      fontsize=13, fontweight="bold", color=RED,
                      arrowprops=dict(arrowstyle="->", color=RED, lw=2.0))
 
@@ -393,7 +393,7 @@ def draw_fig5_1_jlga_flow():
     # 未达标分支（维持暂态）
     ax.add_patch(FancyBboxPatch((3.35, 2.12), 4.85, 1.12, boxstyle="round,pad=0.03,rounding_size=0.12",
                                 facecolor="#F8FAFC", edgecolor=BLUE, lw=2.0, ls="--", zorder=2))
-    ax.text(5.78, 2.90, "未达确认门限：维持暂态（不抢跑误配）",
+    ax.text(5.78, 2.90, "未达确认门限：维持暂态",
             ha="center", va="center", fontsize=13.0, fontweight="bold", color=BLUE, zorder=3)
     ax.text(5.78, 2.40, "保持单源系统航迹稳定输出，保留累积证据",
             ha="center", va="center", fontsize=11.2, color=TEXT, zorder=3)
@@ -472,7 +472,7 @@ def draw_ch5_challenge_scenarios():
     for cx, cy, col in [(47, 37, NAVY), (47, 54, RED)]:
         ax2.fill(cx + 18 * np.cos(th), cy + 14 * np.sin(th), color=col, alpha=0.14)
         ax2.plot(cx + 18 * np.cos(th), cy + 14 * np.sin(th), ls=":", color=col, lw=1.6)
-    ax2.annotate("误差椭圆大面积重叠\n二维位置门限歧义！", xy=(48, 45), xytext=(52, 74),
+    ax2.annotate("误差椭圆大面积重叠\n二维位置门限存在歧义", xy=(48, 45), xytext=(52, 74),
                  fontsize=12.0, fontweight="bold", color=RED,
                  arrowprops=dict(arrowstyle="->", color=RED, lw=2.0),
                  bbox=dict(boxstyle="round,pad=0.28", facecolor=PALE_RED, edgecolor=RED, lw=1.2))
