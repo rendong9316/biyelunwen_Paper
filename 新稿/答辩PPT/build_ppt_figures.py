@@ -14,7 +14,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.patches import FancyBboxPatch, Polygon, Rectangle
+from matplotlib.patches import FancyBboxPatch, Patch, Polygon, Rectangle
 import numpy as np
 import pandas as pd
 
@@ -491,6 +491,118 @@ def draw_ch5_challenge_scenarios():
     save_ppt_fig(fig, "ch5_challenge_scenarios.png")
 
 
+def draw_summary_rmse_waterfall():
+    """全文回顾图 1：全链路四阶段定位 RMSE 逐级收敛柱状图（简洁直观，不堆砌口径说明）。"""
+    apply_base_ppt_rc()
+    fig, ax = plt.subplots(figsize=(11.8, 4.8))
+
+    stages = [
+        "阶段 I：未配准原始定位\n(含虚高与设备偏差)",
+        "阶段 II：三参数联合配准\n(第 3 章 · 消除系统偏差)",
+        "阶段 III：BA-IMM 单源滤波\n(第 4 章 · 抑制噪声与漏检)",
+        "阶段 IV：JLGA 关联 + SCC 融合\n(第 5–6 章 · 双源空间分集)",
+    ]
+    x = np.arange(len(stages))
+    w = 0.28
+
+    # 前三阶段双链路并排，第四阶段双源融合汇聚单宽柱
+    l1_vals = [91.8, 27.4, 15.28]
+    l2_vals = [106.3, 38.8, 22.16]
+    fused_val = 12.96
+
+    b1 = ax.bar(x[:3] - w / 2 - 0.02, l1_vals, width=w, color=["#64748B", BLUE, NAVY],
+                edgecolor="white", linewidth=1.2, label="链路 1（强站支路）", zorder=3)
+    b2 = ax.bar(x[:3] + w / 2 + 0.02, l2_vals, width=w, color=["#94A3B8", "#38A169", TEAL],
+                edgecolor="white", linewidth=1.2, label="链路 2（弱站支路）", zorder=3)
+    bf = ax.bar([x[3]], [fused_val], width=0.42, color=RED,
+                edgecolor="white", linewidth=1.5, label="双源关联融合系统输出", zorder=4)
+
+    for bar in list(b1) + list(b2):
+        h = bar.get_height()
+        fmt = f"{h:.1f}" if h >= 25 else f"{h:.2f}"
+        ax.text(bar.get_x() + bar.get_width() / 2, h + 1.8, f"{fmt} km",
+                ha="center", va="bottom", fontsize=12.5, fontweight="bold", color=TEXT, zorder=6)
+
+    ax.text(x[3], fused_val + 2.2, f"{fused_val:.2f} km\n(中位 8.4 km)",
+            ha="center", va="bottom", fontsize=13.5, fontweight="bold", color=RED, zorder=6)
+
+    # 阶段间高空清晰阶梯标注（完全避开所有柱顶数字）
+    badges = [
+        (0.54, 73.0, "系统偏差校正\n误差降低约 66%"),
+        (1.56, 56.0, "滤波与漏检抑制\n误差再降 44.2%"),
+        (2.54, 44.0, "多源关联融合\n较强站再降 15.0%"),
+    ]
+    arrows_xy = [
+        ((0.36, 73.0), (0.82, 46.0)),
+        ((1.38, 56.0), (1.82, 30.0)),
+        ((2.38, 44.0), (2.82, 24.0)),
+    ]
+    for (bx, by, btxt), (_, e_pt) in zip(badges, arrows_xy):
+        ax.text(bx, by, btxt, ha="center", va="center", fontsize=12.0, fontweight="bold", color=NAVY,
+                bbox=dict(boxstyle="round,pad=0.32", facecolor=PALE_BLUE, edgecolor=BLUE, lw=1.3), zorder=6)
+        ax.annotate("", xy=(bx, e_pt[1]), xytext=(bx, by - 7.5),
+                    arrowprops=dict(arrowstyle="-|>,head_length=0.55,head_width=0.32", color=BLUE, lw=2.0), zorder=5)
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(stages, fontsize=13.0, fontweight="bold")
+    ax.set_ylabel("定位均方根误差 RMSE / km", fontsize=15.0, fontweight="bold")
+    ax.set_ylim(0, 122)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.grid(axis="y", ls="--", color="#CBD5E1", alpha=0.8, zorder=0)
+    legend_handles = [
+        Patch(facecolor="#64748B", label="未配准原始定位（链路 1 / 2）"),
+        Patch(facecolor=BLUE, label="链路 1（配准 / 滤波）"),
+        Patch(facecolor=TEAL, label="链路 2（配准 / 滤波）"),
+        Patch(facecolor=RED, label="双源关联融合系统输出"),
+    ]
+    ax.legend(handles=legend_handles, loc="upper right", frameon=True,
+              facecolor="white", edgecolor="#CBD5E1", fontsize=12.5)
+    fig.tight_layout()
+    save_ppt_fig(fig, "ppt_summary_rmse_waterfall.png")
+
+
+def draw_summary_chapter_gains():
+    """全文回顾图 2：第 3–6 章本文方法相对传统基线的关键指标改进对比（1×4 极简双柱图）。"""
+    apply_base_ppt_rc()
+    fig, axes = plt.subplots(1, 4, figsize=(12.2, 4.6))
+
+    panels = [
+        ("(a) 第 3 章 · 时空配准", "虚高失配(20 km)融合 RMSE / km",
+         ["未配准", "三参数配准"], [20.21, 13.79], "-31.8%", (0, 25.5), "{:.2f}"),
+        ("(b) 第 4 章 · 单源滤波", "NIS 距理论值(3.0)偏差",
+         ["标准 IMM", "本文 BA-IMM"], [1.49, 0.20], "一致性偏差 -86.6%", (0, 1.92), "{:.2f}"),
+        ("(c) 第 5 章 · 跨源关联", "高并发(S4)平均误关联 / 对",
+         ["传统双门限", "本文 JLGA"], [4.22, 0.62], "-85.3%", (0, 5.4), "{:.2f}"),
+        ("(d) 第 6 章 · 双源协同", "共视段定位 RMSE / km",
+         ["较优单源", "双源融合系统"], [15.28, 12.96], "-15.0% (长度+26.9%)", (0, 19.5), "{:.2f}"),
+    ]
+
+    for ax, (title, ylab, labels, vals, gain_txt, ylim, fmt) in zip(axes, panels):
+        bars = ax.bar([0, 1], vals, width=0.50, color=["#94A3B8", RED],
+                      edgecolor="white", linewidth=1.3, zorder=3)
+        for idx_b, bar in enumerate(bars):
+            h = bar.get_height()
+            col = TEXT if idx_b == 0 else RED
+            ax.text(bar.get_x() + bar.get_width() / 2, h + ylim[1] * 0.025, fmt.format(h),
+                    ha="center", va="bottom", fontsize=13.0, fontweight="bold", color=col)
+        ax.text(0.5, 0.91, gain_txt, transform=ax.transAxes, ha="center", va="center",
+                fontsize=12.0, fontweight="bold", color=RED,
+                bbox=dict(boxstyle="round,pad=0.26", facecolor=PALE_RED, edgecolor=RED, lw=1.1))
+        ax.set_xticks([0, 1])
+        ax.set_xticklabels(labels, fontsize=12.5, fontweight="bold")
+        ax.set_ylabel(ylab, fontsize=13.0, fontweight="bold")
+        ax.set_title(title, fontsize=13.8, fontweight="bold", color=NAVY, pad=10)
+        ax.set_ylim(*ylim)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.grid(axis="y", ls="--", color="#CBD5E1", alpha=0.8, zorder=0)
+        ax.tick_params(labelsize=12.0)
+
+    fig.tight_layout(w_pad=1.8)
+    save_ppt_fig(fig, "ppt_summary_chapter_gains.png")
+
+
 # =====================================================================
 # 2. 投影增强拦截器：直接复用原论文绘图脚本的数据计算，绝不覆盖 Pictures/
 # =====================================================================
@@ -637,6 +749,8 @@ def main():
     draw_fig4_1_baimm_structure()
     draw_fig5_1_jlga_flow()
     draw_ch5_challenge_scenarios()
+    draw_summary_rmse_waterfall()
+    draw_summary_chapter_gains()
     run_source_scripts_redirected()
     produced = sorted(p.name for p in OUT_DIR.glob("*.png"))
     print(f"\n[ALL DONE] Generated {len(produced)} PPT-dedicated figures in {OUT_DIR}:")
