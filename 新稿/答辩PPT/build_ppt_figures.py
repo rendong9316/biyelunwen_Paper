@@ -662,6 +662,56 @@ def enhance_figure_for_ppt(fig, target_name: str = ""):
             if lw and lw > 0.75:
                 line.set_linewidth(min(max(lw * 1.38, 1.9), 3.0))
 
+        # 加深加粗逐点定位 / 原始量测散点圆圈（防止投影发浅看不清）
+        if target_name in (
+            "fig4_4_tracking_demo.png",
+            "fig6_3_fusion_spatial.png",
+            "fig6_7_adsb_relay2.png",
+            "fig6_6_adsb_relay.png",
+        ):
+            def _darken_rgba(arr, alpha_min=0.84):
+                if arr is None or len(arr) == 0:
+                    return arr
+                out = np.array(arr, dtype=float, copy=True)
+                for row in out:
+                    if row[3] > 0.01:
+                        lum = 0.299 * row[0] + 0.587 * row[1] + 0.114 * row[2]
+                        factor = 0.52 if lum > 0.62 else (0.72 if lum > 0.45 else 0.85)
+                        row[:3] = np.clip(row[:3] * factor, 0.0, 1.0)
+                        row[3] = max(row[3], alpha_min)
+                return out
+
+            for coll in ax.collections:
+                if hasattr(coll, "get_sizes") and len(coll.get_sizes()) > 0:
+                    ec = coll.get_edgecolors()
+                    fc = coll.get_facecolors()
+                    # 空心圆圈：加深加粗边线；实心散点：加深填充
+                    if ec is not None and len(ec) > 0:
+                        coll.set_edgecolors(_darken_rgba(ec, alpha_min=0.85))
+                    if fc is not None and len(fc) > 0:
+                        coll.set_facecolors(_darken_rgba(fc, alpha_min=0.82))
+                    coll.set_alpha(None)  # 使用逐色 alpha
+                    lws = coll.get_linewidths()
+                    if lws is not None and len(lws) > 0:
+                        coll.set_linewidths([max(float(v) * 1.45, 1.25) for v in lws])
+                    szs = coll.get_sizes()
+                    if szs is not None and len(szs) > 0:
+                        coll.set_sizes([min(float(s) * 1.25, 38.0) for s in szs])
+
+            if leg is not None and hasattr(leg, "legend_handles"):
+                for h in leg.legend_handles:
+                    if hasattr(h, "get_edgecolors") and hasattr(h, "set_edgecolors"):
+                        ec = h.get_edgecolors()
+                        fc = h.get_facecolors()
+                        if ec is not None and len(ec) > 0:
+                            h.set_edgecolors(_darken_rgba(ec, alpha_min=0.88))
+                        if fc is not None and len(fc) > 0:
+                            h.set_facecolors(_darken_rgba(fc, alpha_min=0.85))
+                        h.set_alpha(None)
+                        lws = h.get_linewidths()
+                        if lws is not None and len(lws) > 0:
+                            h.set_linewidths([max(float(v) * 1.45, 1.25) for v in lws])
+
     if target_name in ("fig6_2_fusion_compare.png", "fig4_3b_ablation.png"):
         try:
             fig.subplots_adjust(wspace=0.42)
